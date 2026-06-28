@@ -1,0 +1,711 @@
+[
+  {
+    "id": "pid-00",
+    "category": "PID",
+    "code": "0x00",
+    "codeInt": 0,
+    "nameEn": "PIDs supported [01-20]",
+    "nameJa": "サポートPID一覧[01-20]",
+    "description": "Mode01における0x01〜0x20のPIDのサポート状況をビットマップで返す。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "",
+      "formula": "ビットマップ(各bitが対応PIDのサポート有無)",
+      "dataLengthBytes": 4,
+      "examples": [
+        {
+          "title": "例: 対応PIDの問い合わせ",
+          "requestBytes": ["0x01", "0x00"],
+          "requestExplanation": "Mode01でPID 0x00(対応PID一覧)を要求する。",
+          "responseBytes": ["0x41", "0x00", "0x1E", "0x7F", "0x80", "0x12"],
+          "responseExplanation": "4byte=32bitのビットマップで、1byte目の上位bitから順にPID 0x01,0x02,...という対応関係になる。この例では0x1E=00011110(2進)なのでPID 0x04〜0x07が対応、0x7F=01111111なのでPID 0x0A〜0x10が対応、0x80=10000000なのでPID 0x11が対応、0x12=00010010なのでPID 0x1Cと0x1Fが対応していることを示す。",
+          "byteAnnotations": [
+            {"index": 2, "of": "response", "note": "0x1E(00011110) = PID 0x04〜0x07が対応"},
+            {"index": 3, "of": "response", "note": "0x7F(01111111) = PID 0x0A〜0x10が対応"},
+            {"index": 4, "of": "response", "note": "0x80(10000000) = PID 0x11が対応"},
+            {"index": 5, "of": "response", "note": "0x12(00010010) = PID 0x1Cと0x1Fが対応"}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-01",
+    "category": "PID",
+    "code": "0x01",
+    "codeInt": 1,
+    "nameEn": "Monitor status since DTCs cleared",
+    "nameJa": "DTCクリア後のモニタ状態",
+    "description": "MIL(警告灯)の状態、および各OBDモニタの完了状況を返す。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "",
+      "formula": "バイト0 bit7=MIL状態, bit0-6=DTC件数。バイト1-3=各モニタの対応/完了ビット。",
+      "dataLengthBytes": 4,
+      "examples": [
+        {
+          "title": "例: MIL消灯・DTC0件の場合",
+          "requestBytes": ["0x01", "0x01"],
+          "requestExplanation": "Mode01でPID 0x01(モニタ状態)を要求する。",
+          "responseBytes": ["0x41", "0x01", "0x00", "0x07", "0xFF", "0x00"],
+          "responseExplanation": "バイト0=0x00(bit7=0なのでMIL消灯、bit0-6=0なのでDTC0件)。バイト1-3は各OBDモニタ(触媒・O2センサ等)の対応/完了状況を示すビット列で、詳細なビット割り当てはSAE J1979 Mode01 PID01仕様で個別に定義されている。",
+          "byteAnnotations": [
+            {"index": 2, "of": "response", "note": "0x00 = MIL消灯(bit7=0)、DTC件数0(bit0-6=0)"}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-04",
+    "category": "PID",
+    "code": "0x04",
+    "codeInt": 4,
+    "nameEn": "Calculated engine load",
+    "nameJa": "計算エンジン負荷",
+    "description": "現在のエンジン負荷率。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "%",
+      "formula": "A*100/255",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 負荷45%の場合",
+          "requestBytes": ["0x01", "0x04"],
+          "requestExplanation": "Mode01でPID 0x04を要求する。",
+          "responseBytes": ["0x41", "0x04", "0x73"],
+          "responseExplanation": "A=0x73(115)として、115*100/255≈45%と算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-05",
+    "category": "PID",
+    "code": "0x05",
+    "codeInt": 5,
+    "nameEn": "Engine coolant temperature",
+    "nameJa": "エンジン冷却水温",
+    "description": "エンジン冷却水の温度。",
+    "tags": [
+      "OBD-II Mode01",
+      "頻出"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "°C",
+      "formula": "A-40",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 水温90℃の場合",
+          "requestBytes": [
+            "0x01",
+            "0x05"
+          ],
+          "requestExplanation": "Mode01でPID 0x05を要求する(リクエストSIDはOBD-IIのService 0x01)。",
+          "responseBytes": [
+            "0x41",
+            "0x05",
+            "0x82"
+          ],
+          "responseExplanation": "A=0x82(130)として、水温=130-40=90℃と算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-06",
+    "category": "PID",
+    "code": "0x06",
+    "codeInt": 6,
+    "nameEn": "Short term fuel trim—Bank 1",
+    "nameJa": "短期燃料補正(Bank1)",
+    "description": "Bank1の短期燃料補正値。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "%",
+      "formula": "(A-128)*100/128",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 補正+2.3%(やや濃い)の場合",
+          "requestBytes": ["0x01", "0x06"],
+          "requestExplanation": "Mode01でPID 0x06を要求する。",
+          "responseBytes": ["0x41", "0x06", "0x83"],
+          "responseExplanation": "A=0x83(131)として、(131-128)*100/128≈+2.3%と算出する。128が±0%の基準値で、それより大きいほど燃料を多く噴射(濃く)補正していることを示す。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-07",
+    "category": "PID",
+    "code": "0x07",
+    "codeInt": 7,
+    "nameEn": "Long term fuel trim—Bank 1",
+    "nameJa": "長期燃料補正(Bank1)",
+    "description": "Bank1の長期燃料補正値。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "%",
+      "formula": "(A-128)*100/128",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 補正-1.6%(やや薄い)の場合",
+          "requestBytes": ["0x01", "0x07"],
+          "requestExplanation": "Mode01でPID 0x07を要求する。",
+          "responseBytes": ["0x41", "0x07", "0x7E"],
+          "responseExplanation": "A=0x7E(126)として、(126-128)*100/128≈-1.6%と算出する。短期補正(PID 0x06)が一時的な調整であるのに対し、長期補正は学習済みの恒常的な補正値。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-0a",
+    "category": "PID",
+    "code": "0x0A",
+    "codeInt": 10,
+    "nameEn": "Fuel pressure",
+    "nameJa": "燃料圧力",
+    "description": "燃料系統の圧力。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "kPa",
+      "formula": "A*3",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 燃料圧力300kPaの場合",
+          "requestBytes": ["0x01", "0x0A"],
+          "requestExplanation": "Mode01でPID 0x0Aを要求する。",
+          "responseBytes": ["0x41", "0x0A", "0x64"],
+          "responseExplanation": "A=0x64(100)として、100*3=300kPaと算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-0b",
+    "category": "PID",
+    "code": "0x0B",
+    "codeInt": 11,
+    "nameEn": "Intake manifold absolute pressure",
+    "nameJa": "吸気管絶対圧",
+    "description": "吸気管内の絶対圧力。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "kPa",
+      "formula": "A",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 吸気管圧101kPa(ほぼ大気圧)の場合",
+          "requestBytes": ["0x01", "0x0B"],
+          "requestExplanation": "Mode01でPID 0x0Bを要求する。",
+          "responseBytes": ["0x41", "0x0B", "0x65"],
+          "responseExplanation": "A=0x65(101)がそのままkPa値になる(変換式なし)。アイドル時は大気圧に近い値になることが多い。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-0c",
+    "category": "PID",
+    "code": "0x0C",
+    "codeInt": 12,
+    "nameEn": "Engine speed (RPM)",
+    "nameJa": "エンジン回転数",
+    "description": "エンジンの回転数。",
+    "tags": [
+      "OBD-II Mode01",
+      "頻出"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "rpm",
+      "formula": "((A*256)+B)/4",
+      "dataLengthBytes": 2,
+      "examples": [
+        {
+          "title": "例: 約2000rpmの場合",
+          "requestBytes": [
+            "0x01",
+            "0x0C"
+          ],
+          "requestExplanation": "Mode01でPID 0x0Cを要求する。",
+          "responseBytes": [
+            "0x41",
+            "0x0C",
+            "0x1F",
+            "0x40"
+          ],
+          "responseExplanation": "A=0x1F(31),B=0x40(64)として、((31*256)+64)/4=2000rpmと算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-0d",
+    "category": "PID",
+    "code": "0x0D",
+    "codeInt": 13,
+    "nameEn": "Vehicle speed",
+    "nameJa": "車速",
+    "description": "車両の走行速度。",
+    "tags": [
+      "OBD-II Mode01",
+      "頻出"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "km/h",
+      "formula": "A",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 車速80km/hの場合",
+          "requestBytes": ["0x01", "0x0D"],
+          "requestExplanation": "Mode01でPID 0x0Dを要求する。",
+          "responseBytes": ["0x41", "0x0D", "0x50"],
+          "responseExplanation": "A=0x50(80)がそのままkm/h値になる(変換式なし)。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-0e",
+    "category": "PID",
+    "code": "0x0E",
+    "codeInt": 14,
+    "nameEn": "Timing advance",
+    "nameJa": "点火進角",
+    "description": "1番シリンダの点火進角(上死点前)。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "° (上死点前)",
+      "formula": "A/2-64",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 進角+10度の場合",
+          "requestBytes": ["0x01", "0x0E"],
+          "requestExplanation": "Mode01でPID 0x0Eを要求する。",
+          "responseBytes": ["0x41", "0x0E", "0x94"],
+          "responseExplanation": "A=0x94(148)として、148/2-64=10度と算出する。64が±0度の基準値。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-0f",
+    "category": "PID",
+    "code": "0x0F",
+    "codeInt": 15,
+    "nameEn": "Intake air temperature",
+    "nameJa": "吸気温度",
+    "description": "吸気の温度。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "°C",
+      "formula": "A-40",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 吸気温25℃の場合",
+          "requestBytes": ["0x01", "0x0F"],
+          "requestExplanation": "Mode01でPID 0x0Fを要求する。",
+          "responseBytes": ["0x41", "0x0F", "0x41"],
+          "responseExplanation": "A=0x41(65)として、65-40=25℃と算出する。水温(PID0x05)と同じ-40offset形式。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-10",
+    "category": "PID",
+    "code": "0x10",
+    "codeInt": 16,
+    "nameEn": "MAF air flow rate",
+    "nameJa": "エアフロー量(MAF)",
+    "description": "MAFセンサが計測する吸入空気量。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "g/s",
+      "formula": "((A*256)+B)/100",
+      "dataLengthBytes": 2,
+      "examples": [
+        {
+          "title": "例: 12.50g/sの場合",
+          "requestBytes": ["0x01", "0x10"],
+          "requestExplanation": "Mode01でPID 0x10を要求する。",
+          "responseBytes": ["0x41", "0x10", "0x04", "0xE2"],
+          "responseExplanation": "A=0x04(4),B=0xE2(226)として、((4*256)+226)/100=12.50g/sと算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-11",
+    "category": "PID",
+    "code": "0x11",
+    "codeInt": 17,
+    "nameEn": "Throttle position",
+    "nameJa": "スロットル開度",
+    "description": "スロットルバルブの開度。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "%",
+      "formula": "A*100/255",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 開度19.6%の場合",
+          "requestBytes": ["0x01", "0x11"],
+          "requestExplanation": "Mode01でPID 0x11を要求する。",
+          "responseBytes": ["0x41", "0x11", "0x32"],
+          "responseExplanation": "A=0x32(50)として、50*100/255≈19.6%と算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-1c",
+    "category": "PID",
+    "code": "0x1C",
+    "codeInt": 28,
+    "nameEn": "OBD standards this vehicle conforms to",
+    "nameJa": "準拠OBD規格",
+    "description": "車両が準拠するOBD規格を示すコード。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "",
+      "formula": "Aの値をSAE J1979規定の規格コード表で参照(例: 0x01=OBD-II(California ARB))",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: OBD-II(California ARB)準拠の場合",
+          "requestBytes": ["0x01", "0x1C"],
+          "requestExplanation": "Mode01でPID 0x1Cを要求する。",
+          "responseBytes": ["0x41", "0x1C", "0x01"],
+          "responseExplanation": "A=0x01はSAE J1979の規格コード表で「OBD-II(California ARB)」を意味する。他の値(0x02=OBD,0x03=OBD and OBD-II等)も同表で定義されている。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-1f",
+    "category": "PID",
+    "code": "0x1F",
+    "codeInt": 31,
+    "nameEn": "Run time since engine start",
+    "nameJa": "エンジン始動後経過時間",
+    "description": "エンジン始動からの経過時間。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "s",
+      "formula": "(A*256)+B",
+      "dataLengthBytes": 2,
+      "examples": [
+        {
+          "title": "例: 始動後905秒の場合",
+          "requestBytes": ["0x01", "0x1F"],
+          "requestExplanation": "Mode01でPID 0x1Fを要求する。",
+          "responseBytes": ["0x41", "0x1F", "0x03", "0x89"],
+          "responseExplanation": "A=0x03(3),B=0x89(137)として、(3*256)+137=905秒と算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-21",
+    "category": "PID",
+    "code": "0x21",
+    "codeInt": 33,
+    "nameEn": "Distance traveled with MIL on",
+    "nameJa": "MIL点灯中の走行距離",
+    "description": "警告灯(MIL)が点灯した状態での走行距離。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "km",
+      "formula": "(A*256)+B",
+      "dataLengthBytes": 2,
+      "examples": [
+        {
+          "title": "例: MIL点灯中12kmの場合",
+          "requestBytes": ["0x01", "0x21"],
+          "requestExplanation": "Mode01でPID 0x21を要求する。",
+          "responseBytes": ["0x41", "0x21", "0x00", "0x0C"],
+          "responseExplanation": "A=0x00,B=0x0C(12)として、(0*256)+12=12kmと算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-2f",
+    "category": "PID",
+    "code": "0x2F",
+    "codeInt": 47,
+    "nameEn": "Fuel Tank Level Input",
+    "nameJa": "燃料タンクレベル",
+    "description": "燃料タンクの残量。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "%",
+      "formula": "A*100/255",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 残量62.7%の場合",
+          "requestBytes": ["0x01", "0x2F"],
+          "requestExplanation": "Mode01でPID 0x2Fを要求する。",
+          "responseBytes": ["0x41", "0x2F", "0xA0"],
+          "responseExplanation": "A=0xA0(160)として、160*100/255≈62.7%と算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-33",
+    "category": "PID",
+    "code": "0x33",
+    "codeInt": 51,
+    "nameEn": "Absolute Barometric Pressure",
+    "nameJa": "絶対大気圧",
+    "description": "周囲の絶対大気圧。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "kPa",
+      "formula": "A",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 大気圧99kPaの場合",
+          "requestBytes": ["0x01", "0x33"],
+          "requestExplanation": "Mode01でPID 0x33を要求する。",
+          "responseBytes": ["0x41", "0x33", "0x63"],
+          "responseExplanation": "A=0x63(99)がそのままkPa値になる(変換式なし)。標高が高いほど値は小さくなる。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-42",
+    "category": "PID",
+    "code": "0x42",
+    "codeInt": 66,
+    "nameEn": "Control module voltage",
+    "nameJa": "制御モジュール電圧",
+    "description": "ECU(制御モジュール)の電源電圧。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "V",
+      "formula": "((A*256)+B)/1000",
+      "dataLengthBytes": 2,
+      "examples": [
+        {
+          "title": "例: 電圧14.20Vの場合",
+          "requestBytes": ["0x01", "0x42"],
+          "requestExplanation": "Mode01でPID 0x42を要求する。",
+          "responseBytes": ["0x41", "0x42", "0x37", "0x78"],
+          "responseExplanation": "A=0x37(55),B=0x78(120)として、((55*256)+120)/1000=14.20Vと算出する。バッテリー充電中の代表的な電圧帯。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-46",
+    "category": "PID",
+    "code": "0x46",
+    "codeInt": 70,
+    "nameEn": "Ambient air temperature",
+    "nameJa": "外気温度",
+    "description": "車外の気温。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "°C",
+      "formula": "A-40",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 外気温18℃の場合",
+          "requestBytes": ["0x01", "0x46"],
+          "requestExplanation": "Mode01でPID 0x46を要求する。",
+          "responseBytes": ["0x41", "0x46", "0x3A"],
+          "responseExplanation": "A=0x3A(58)として、58-40=18℃と算出する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pid-5c",
+    "category": "PID",
+    "code": "0x5C",
+    "codeInt": 92,
+    "nameEn": "Engine oil temperature",
+    "nameJa": "エンジン油温",
+    "description": "エンジンオイルの温度。",
+    "tags": [
+      "OBD-II Mode01"
+    ],
+    "source": "SAE J1979",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "mode": "01",
+      "unit": "°C",
+      "formula": "A-40",
+      "dataLengthBytes": 1,
+      "examples": [
+        {
+          "title": "例: 油温95℃の場合",
+          "requestBytes": ["0x01", "0x5C"],
+          "requestExplanation": "Mode01でPID 0x5Cを要求する。",
+          "responseBytes": ["0x41", "0x5C", "0x87"],
+          "responseExplanation": "A=0x87(135)として、135-40=95℃と算出する。"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,1260 @@
+[
+  {
+    "id": "sid-10", "category": "SID", "code": "0x10", "codeInt": 16,
+    "nameEn": "Diagnostic Session Control", "nameJa": "診断セッション制御",
+    "description": "ECUの診断セッション(デフォルト/拡張/プログラミング/セーフティ等)を切り替えるサービス。多くの診断サービスは特定のセッションでのみ許可されるため、診断作業の最初に呼ぶことが多い。",
+    "tags": ["診断・通信管理", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "セッションを変更すると、そのセッションで許可されたサービスのみ実行可能になる。プログラミングセッションへ移行後はSecurity Access(0x27)が必要になることが多い。セッションタイムアウト(S3クライアント時間, 既定5秒)が発生するとデフォルトセッションへ自動的に戻るため、Tester Present(0x3E)で延命する。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "defaultSession", "nameJa": "デフォルトセッション", "description": "通常走行時の最小限の診断機能のみ使用可能なセッション。"},
+        {"value": "0x02", "nameEn": "programmingSession", "nameJa": "プログラミングセッション", "description": "ECUソフトウェアの書き換え(リプログラミング)用セッション。"},
+        {"value": "0x03", "nameEn": "extendedDiagnosticSession", "nameJa": "拡張診断セッション", "description": "アクチュエータテストなど高度な診断機能を許可するセッション。"},
+        {"value": "0x04", "nameEn": "safetySystemDiagnosticSession", "nameJa": "セーフティシステム診断セッション", "description": "SRS等の安全関連システムを診断するための専用セッション。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + サブファンクション(1byte)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x10"},
+          {"byteRange": "1", "fieldName": "diagnosticSessionType", "description": "切り替えたいセッション種別。bit7はsuppressPosRspMsgIndicationBit。", "exampleValue": "0x03"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + サブファンクション + セッションパラメータ(4byte)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x10+0x40", "exampleValue": "0x50"},
+          {"byteRange": "1", "fieldName": "diagnosticSessionType", "description": "切り替わったセッション種別のエコー", "exampleValue": "0x03"},
+          {"byteRange": "2-3", "fieldName": "P2Server_max", "description": "通常応答の最大待機時間(ms)", "exampleValue": "0x0032 (=50ms)"},
+          {"byteRange": "4-5", "fieldName": "P2*Server_max", "description": "RCR-RP(0x78)後の拡張最大待機時間(10ms単位)", "exampleValue": "0x01F4 (=5000ms)"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 拡張診断セッションへの切り替え",
+          "requestBytes": ["0x10", "0x03"],
+          "requestExplanation": "SID 0x10 に続けてサブファンクション0x03(拡張診断セッション)を指定して要求する。",
+          "responseBytes": ["0x50", "0x03", "0x00", "0x32", "0x01", "0xF4"],
+          "responseExplanation": "応答SID 0x50(=0x10+0x40)、エコーされたセッション種別0x03に続き、P2Server_max=0x0032=10進50、分解度1ms/countなので50ms。P2*Server_max=0x01F4=10進500、分解度10ms/countなので500×10ms=5000ms(5秒)。この2値はあくまで代表的な例であり、実際の値はECU実装依存。",
+          "byteAnnotations": [
+            {"index": 0, "of": "response", "note": "0x50 = ポジティブレスポンスSID(0x10+0x40)"},
+            {"index": 1, "of": "response", "note": "0x03 = extendedDiagnosticSessionのエコー"},
+            {"index": 2, "of": "response", "note": "P2Server_max 上位byte"},
+            {"index": 3, "of": "response", "note": "P2Server_max 下位byte。0x0032=50(10進)。分解度1ms → 50ms"},
+            {"index": 4, "of": "response", "note": "P2*Server_max 上位byte"},
+            {"index": 5, "of": "response", "note": "P2*Server_max 下位byte。0x01F4=500(10進)。分解度10ms → 5000ms"}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-11", "category": "SID", "code": "0x11", "codeInt": 17,
+    "nameEn": "ECU Reset", "nameJa": "ECUリセット",
+    "description": "ECUをリセットする(ハードリセット/キーオフオンリセット/ソフトリセット等)サービス。リプログラミング後の再起動などに使用する。",
+    "tags": ["診断・通信管理", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "リセット後はデフォルトセッションに戻るため、再度Diagnostic Session Control等が必要になる場合がある。応答を受信した直後にECUがリセットされ通信が切れることがあるため、テスタ側はタイムアウトを許容する実装にする。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "hardReset", "nameJa": "ハードリセット", "description": "電源遮断相当の完全な再起動。"},
+        {"value": "0x02", "nameEn": "keyOffOnReset", "nameJa": "キーオフオンリセット", "description": "イグニッションのオフ→オンを模擬したリセット。"},
+        {"value": "0x03", "nameEn": "softReset", "nameJa": "ソフトリセット", "description": "アプリケーションのみ再起動する軽量なリセット。"},
+        {"value": "0x04", "nameEn": "enableRapidPowerShutDown", "nameJa": "急速電源遮断有効化", "description": "リセット後の電源遮断を高速化するモード。"},
+        {"value": "0x05", "nameEn": "disableRapidPowerShutDown", "nameJa": "急速電源遮断無効化", "description": "急速電源遮断モードを解除する。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + サブファンクション(1byte)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x11"},
+          {"byteRange": "1", "fieldName": "resetType", "description": "リセット種別", "exampleValue": "0x01"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + サブファンクション(+電源遮断時間)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x11+0x40", "exampleValue": "0x51"},
+          {"byteRange": "1", "fieldName": "resetType", "description": "リセット種別のエコー", "exampleValue": "0x01"},
+          {"byteRange": "2", "fieldName": "powerDownTime", "description": "resetType=0x04の場合のみ付与される、電源遮断までの秒数", "exampleValue": "未使用"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x33", "0x7E", "0x7F"],
+      "examples": [
+        {
+          "title": "例: ハードリセットの実行",
+          "requestBytes": ["0x11", "0x01"],
+          "requestExplanation": "サブファンクション0x01(hardReset)でECU全体の再起動を要求する。",
+          "responseBytes": ["0x51", "0x01"],
+          "responseExplanation": "応答後にECUが実際にリセットされる。応答自体が届かない実装もあるため、無応答時の扱いを上位仕様で決めておく。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-14", "category": "SID", "code": "0x14", "codeInt": 20,
+    "nameEn": "Clear Diagnostic Information", "nameJa": "診断情報クリア",
+    "description": "記録されているDTC(故障コード)とその関連情報(フリーズフレーム等)をクリアするサービス。",
+    "tags": ["格納データ転送"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "groupOfDTCに0xFFFFFFを指定すると全DTCをクリアする。特定のDTCグループ(例: パワートレイン系のみ)だけをクリアすることも可能。実行中に故障が再発すると即座にDTCが再記録される点に注意。",
+      "requestFormat": {
+        "summary": "SID + groupOfDTC(3byte)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x14"},
+          {"byteRange": "1-3", "fieldName": "groupOfDTC", "description": "クリア対象のDTCグループ。0xFFFFFFで全DTC。", "exampleValue": "0xFFFFFF"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 のみ(追加データなし)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x14+0x40", "exampleValue": "0x54"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 全DTCのクリア",
+          "requestBytes": ["0x14", "0xFF", "0xFF", "0xFF"],
+          "requestExplanation": "groupOfDTC=0xFFFFFFを指定して、記録されている全DTCのクリアを要求する。",
+          "responseBytes": ["0x54"],
+          "responseExplanation": "クリアが正常に完了したことのみを通知する、データ部のない単純な肯定応答。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-19", "category": "SID", "code": "0x19", "codeInt": 25,
+    "nameEn": "Read DTC Information", "nameJa": "DTC情報読み出し",
+    "description": "記録されているDTC(故障コード)、ステータス、スナップショット/拡張データ等を読み出すサービス。サブファンクション(reportType)により取得する情報の種類が大きく変わる。",
+    "tags": ["格納データ転送", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "故障診断の起点として最も使われるサービスの一つ。まずreportNumberOfDTCByStatusMask(0x01)で件数を確認し、reportDTCByStatusMask(0x02)で一覧を取得し、必要に応じてスナップショット(0x04)や拡張データ(0x06)を追加取得する、という流れが一般的。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "reportNumberOfDTCByStatusMask", "nameJa": "ステータスマスク該当DTC件数", "description": "指定ステータスマスクに合致するDTCの件数を返す。"},
+        {"value": "0x02", "nameEn": "reportDTCByStatusMask", "nameJa": "ステータスマスク該当DTC一覧", "description": "指定ステータスマスクに合致するDTCとそのステータスを一覧で返す。"},
+        {"value": "0x04", "nameEn": "reportDTCSnapshotRecordByDTCNumber", "nameJa": "DTC番号指定スナップショット読み出し", "description": "特定DTC発生時のフリーズフレーム(スナップショット)データを返す。"},
+        {"value": "0x06", "nameEn": "reportDTCExtDataRecordByDTCNumber", "nameJa": "DTC番号指定拡張データ読み出し", "description": "特定DTCの拡張データ(発生回数、エージングカウンタ等)を返す。"},
+        {"value": "0x0A", "nameEn": "reportSupportedDTCs", "nameJa": "サポートDTC一覧", "description": "ECUが検出可能な全DTCを一覧で返す。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + reportType + (reportTypeに応じた追加パラメータ)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x19"},
+          {"byteRange": "1", "fieldName": "reportType", "description": "取得したい情報の種類", "exampleValue": "0x02"},
+          {"byteRange": "2-N", "fieldName": "DTCStatusMask 等", "description": "reportTypeごとに異なる追加パラメータ(ステータスマスクやDTC番号3byte等)", "exampleValue": "0xFF"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + reportType + (reportTypeに応じたデータ)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x19+0x40", "exampleValue": "0x59"},
+          {"byteRange": "1", "fieldName": "reportType", "description": "要求のエコー", "exampleValue": "0x02"},
+          {"byteRange": "2", "fieldName": "DTCStatusAvailabilityMask", "description": "ECUが対応しているステータスビットのマスク", "exampleValue": "0xFF"},
+          {"byteRange": "3-N", "fieldName": "DTCAndStatusRecord(複数)", "description": "DTC(3byte)+ステータス(1byte)の繰り返し", "exampleValue": "0x01,0x23,0x00,0x08"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例①: 該当DTCが0件の場合",
+          "requestBytes": ["0x19", "0x02", "0xFF"],
+          "requestExplanation": "reportType=0x02(reportDTCByStatusMask)、ステータスマスク0xFF(全ビット該当)で一覧取得を要求する。3byteなのでCAN上はSingle Frameで送れる。",
+          "responseBytes": ["0x59", "0x02", "0xFF"],
+          "responseExplanation": "DTCStatusAvailabilityMask=0xFFのみが返り、DTCAndStatusRecordが1件も続かない。つまり該当するDTCが無いことを示す(エラーではなく正常な肯定応答)。3byteなのでこれもSingle Frame 1個で完結する。",
+          "byteAnnotations": [
+            {"index": 0, "of": "response", "note": "0x59 = ポジティブレスポンスSID(0x19+0x40)"},
+            {"index": 2, "of": "response", "note": "0xFF = DTCStatusAvailabilityMask。この後にDTCレコードが0件続く"}
+          ]
+        },
+        {
+          "title": "例②: 該当DTCが1件の場合(ちょうどSingle Frameの上限)",
+          "requestBytes": ["0x19", "0x02", "0xFF"],
+          "requestExplanation": "例①と同じリクエスト。",
+          "responseBytes": ["0x59", "0x02", "0xFF", "0x01", "0x23", "0x00", "0x08"],
+          "responseExplanation": "DTCStatusAvailabilityMask=0xFFに続き、DTC 0x012300(3byte)とそのステータス0x08(confirmedDTCビットが立っている)が1件返る。UDSメッセージはちょうど7byteで、classic CANのISO-TP Single Frameが運べる最大長(7byte)に一致する境界例。",
+          "byteAnnotations": [
+            {"index": 3, "of": "response", "note": "0x01,0x23,0x00 = DTC番号(3byte表現)"},
+            {"index": 6, "of": "response", "note": "0x08 = ステータスバイト(bit3: confirmedDTC)"}
+          ]
+        },
+        {
+          "title": "例③: 該当DTCが3件の場合(ISO-TPマルチフレームが必要)",
+          "requestBytes": ["0x19", "0x02", "0xFF"],
+          "requestExplanation": "例①と同じリクエスト。",
+          "responseBytes": [
+            "0x59", "0x02", "0xFF",
+            "0x01", "0x23", "0x00", "0x08",
+            "0x04", "0x56", "0x00", "0x09",
+            "0x0A", "0xBC", "0x00", "0x2F"
+          ],
+          "responseExplanation": "DTCStatusAvailabilityMaskに続き、DTC×3件(各4byte: DTC3byte+ステータス1byte)で合計15byte。7byteを超えるため、CAN上ではこのUDSメッセージ単体をそのまま1フレームで送ることはできず、ISO-TPのFirst Frame(FF)+Flow Control(FC)+Consecutive Frame(CF)に分割される。下の「CAN上の実際のフレーム」を参照。",
+          "byteAnnotations": [
+            {"index": 3, "of": "response", "note": "DTC#1: 0x012300, status=0x08"},
+            {"index": 7, "of": "response", "note": "DTC#2: 0x045600, status=0x09"},
+            {"index": 11, "of": "response", "note": "DTC#3: 0x0ABC00, status=0x2F"}
+          ],
+          "canFrames": [
+            {
+              "label": "① ECU→テスタ: First Frame(FF, 全長15byte=0x00F)",
+              "bytes": ["0x10", "0x0F", "0x59", "0x02", "0xFF", "0x01", "0x23", "0x00"],
+              "annotations": [
+                {"index": 0, "note": "0x10 = FF PCI上位(長さ12bitの上位4bit=0)"},
+                {"index": 1, "note": "0x0F = 長さ下位8bit(15byte)"}
+              ]
+            },
+            {
+              "label": "② テスタ→ECU: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [
+                {"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"},
+                {"index": 1, "note": "BlockSize=0(残り全部を続けて送ってよい)"},
+                {"index": 2, "note": "STmin=0(フレーム間の最小送信間隔なし)"}
+              ]
+            },
+            {
+              "label": "③ ECU→テスタ: Consecutive Frame #1(CF, SN=1)",
+              "bytes": ["0x21", "0x08", "0x04", "0x56", "0x00", "0x09", "0x0A", "0xBC"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ ECU→テスタ: Consecutive Frame #2(CF, SN=2、残り2byte)",
+              "bytes": ["0x22", "0x00", "0x2F"],
+              "annotations": [{"index": 0, "note": "0x22 = CF PCI(0x2)+SN=2"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-22", "category": "SID", "code": "0x22", "codeInt": 34,
+    "nameEn": "Read Data By Identifier", "nameJa": "データ識別子読み出し",
+    "description": "DID(データ識別子)を指定して、ECUが保持する値(VIN、ソフトウェア番号、センサ値等)を読み出すサービス。最も使用頻度が高い診断サービスの一つ。",
+    "tags": ["データ転送", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "1リクエストで複数DIDをまとめて指定することも可能(ECUの実装依存)。DIDのデータ長・フォーマットはDID側の定義に依存するため、本サービス単体では分からない点に注意(必要ならRead Scaling Data By Identifier 0x24を併用)。",
+      "requestFormat": {
+        "summary": "SID + DID(2byte) ×1個以上",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x22"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "読み出したいDID", "exampleValue": "0xF190"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + (DID(2byte)+dataRecord) ×1個以上",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x22+0x40", "exampleValue": "0x62"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "要求DIDのエコー", "exampleValue": "0xF190"},
+          {"byteRange": "3-N", "fieldName": "dataRecord", "description": "DIDの実データ(長さ・フォーマットはDID定義に依存)", "exampleValue": "ASCII文字列等"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x7F"],
+      "examples": [
+        {
+          "title": "例: Active Diagnostic Session(0xF186)の読み出し(短いDID、Single Frameで完結)",
+          "requestBytes": ["0x22", "0xF1", "0x86"],
+          "requestExplanation": "DID 0xF186(現在の診断セッション)を指定して読み出しを要求する。",
+          "responseBytes": ["0x62", "0xF1", "0x86", "0x03"],
+          "responseExplanation": "DID 0xF186のエコーに続き、現在のセッション種別0x03(extendedDiagnosticSession)が1byteで返る。リクエスト・レスポンスとも7byte以下なので、CAN上ではそれぞれSingle Frame 1個で完結する。DID 0xF190(VIN)のように長いデータを返すDIDの場合は、レスポンスが7byteを超えてISO-TPのマルチフレームになる。その具体例はDID 0xF190のページに掲載している。",
+          "byteAnnotations": [
+            {"index": 3, "of": "response", "note": "0x03 = extendedDiagnosticSession(SID 0x10のdiagnosticSessionTypeと同じ符号)"}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-23", "category": "SID", "code": "0x23", "codeInt": 35,
+    "nameEn": "Read Memory By Address", "nameJa": "アドレス指定メモリ読み出し",
+    "description": "メモリアドレスを直接指定してデータを読み出すサービス。デバッグやROMチェックサム確認など、DIDが定義されていない領域へのアクセスに使う。",
+    "tags": ["データ転送"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "通常、拡張診断セッション+Security Access解除が前提条件になることが多い(メモリ内容を生で読めるため)。addressAndLengthFormatIdentifierでアドレス/サイズのバイト数を指定する。",
+      "requestFormat": {
+        "summary": "SID + addressAndLengthFormatIdentifier(1byte) + memoryAddress(可変) + memorySize(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x23"},
+          {"byteRange": "1", "fieldName": "addressAndLengthFormatIdentifier", "description": "上位nibble=memorySizeのbyte数, 下位nibble=memoryAddressのbyte数", "exampleValue": "0x14"},
+          {"byteRange": "2-5", "fieldName": "memoryAddress", "description": "読み出し開始アドレス(この例では4byte)", "exampleValue": "0x00001000"},
+          {"byteRange": "6", "fieldName": "memorySize", "description": "読み出しサイズ(この例では1byte)", "exampleValue": "0x04"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + dataRecord(可変長)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x23+0x40", "exampleValue": "0x63"},
+          {"byteRange": "1-N", "fieldName": "dataRecord", "description": "指定アドレスから読み出された生データ", "exampleValue": "0xAA 0xBB 0xCC 0xDD"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x7F"],
+      "examples": [
+        {
+          "title": "例: アドレス0x00001000から4byte読み出し",
+          "requestBytes": ["0x23", "0x14", "0x00", "0x00", "0x10", "0x00", "0x04"],
+          "requestExplanation": "addressAndLengthFormatIdentifier=0x14(アドレス4byte/サイズ1byte)、アドレス0x00001000、サイズ4byteを指定。",
+          "responseBytes": ["0x63", "0xAA", "0xBB", "0xCC", "0xDD"],
+          "responseExplanation": "指定アドレスから読み出された4byteの生データがそのまま返る。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-24", "category": "SID", "code": "0x24", "codeInt": 36,
+    "nameEn": "Read Scaling Data By Identifier", "nameJa": "スケーリングデータ読み出し",
+    "description": "DIDの値そのものではなく、その値の単位・分解能・データ型などの「スケーリング情報」を読み出すサービス。",
+    "tags": ["データ転送"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "汎用テスタがDIDの内容を自動解釈して表示する際などに使う。実装が必須ではないため対応していないECUも多い。",
+      "requestFormat": {
+        "summary": "SID + DID(2byte)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x24"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "スケーリング情報を知りたいDID", "exampleValue": "0xF190"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + DID(2byte) + scalingByteSize(1byte) + scalingByte(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x24+0x40", "exampleValue": "0x64"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "要求DIDのエコー", "exampleValue": "0xF190"},
+          {"byteRange": "3-N", "fieldName": "scalingByte", "description": "データ型・単位・分解能などを表す符号化バイト列", "exampleValue": "0x01,0x00"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例: VIN(0xF190)のスケーリング情報取得",
+          "requestBytes": ["0x24", "0xF1", "0x90"],
+          "requestExplanation": "DID 0xF190のスケーリング情報を要求する。",
+          "responseBytes": ["0x64", "0xF1", "0x90", "0x01", "0x00"],
+          "responseExplanation": "簡略化した例: scalingByteが「ASCII文字列であること」を示す符号を返している(実機の符号化はECU実装に依存)。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-27", "category": "SID", "code": "0x27", "codeInt": 39,
+    "nameEn": "Security Access", "nameJa": "セキュリティアクセス",
+    "description": "シードキー(seed-key)方式でセキュリティレベルを解除し、保護された診断機能(書き込み系サービス等)へのアクセスを許可するサービス。",
+    "tags": ["診断・通信管理", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "奇数のサブファンクション(0x01,0x03,...)でseedを要求し、偶数(0x02,0x04,...)でECU固有アルゴリズムにより計算したkeyを送信する2段階手続き。失敗回数が一定を超えるとロックアウト(NRC 0x36)し、一定時間待たないと再試行できなくなる(NRC 0x37)実装が多い。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "requestSeed (level 1)", "nameJa": "シード要求(レベル1)", "description": "レベル1のシード(乱数)を要求する。"},
+        {"value": "0x02", "nameEn": "sendKey (level 1)", "nameJa": "キー送信(レベル1)", "description": "シードから計算したキーを送信し、レベル1を解除する。"},
+        {"value": "0x03", "nameEn": "requestSeed (level 2)", "nameJa": "シード要求(レベル2)", "description": "より高いレベル2のシードを要求する(ECU実装依存)。"},
+        {"value": "0x04", "nameEn": "sendKey (level 2)", "nameJa": "キー送信(レベル2)", "description": "レベル2のキーを送信する。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + securityAccessType(1byte) + (sendKeyの場合はkey)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x27"},
+          {"byteRange": "1", "fieldName": "securityAccessType", "description": "奇数=requestSeed、偶数=sendKey", "exampleValue": "0x01"},
+          {"byteRange": "2-N", "fieldName": "securityKey", "description": "sendKey時のみ付与。seedから算出したキー", "exampleValue": "(requestSeed時は無し)"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + securityAccessType + (requestSeed時のみseed)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x27+0x40", "exampleValue": "0x67"},
+          {"byteRange": "1", "fieldName": "securityAccessType", "description": "要求のエコー", "exampleValue": "0x01"},
+          {"byteRange": "2-N", "fieldName": "securitySeed", "description": "requestSeed時のみ。seed=0が返る場合は既に解除済みであることを意味する", "exampleValue": "0x12345678"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x24", "0x31", "0x33", "0x35", "0x36", "0x37", "0x7E", "0x7F"],
+      "examples": [
+        {
+          "title": "例: レベル1のシード要求とキー送信",
+          "requestBytes": ["0x27", "0x01"],
+          "requestExplanation": "securityAccessType=0x01でレベル1のシードを要求する。",
+          "responseBytes": ["0x67", "0x01", "0x12", "0x34", "0x56", "0x78"],
+          "responseExplanation": "4byteのseed(0x12345678)が返る。テスタはこのseedとECU固有アルゴリズムからkeyを計算し、続けてsendKey(0x02)を送信して解除する。",
+          "byteAnnotations": [
+            {"index": 2, "of": "response", "note": "0x12345678 = seed(乱数値、毎回変化する)"}
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-28", "category": "SID", "code": "0x28", "codeInt": 40,
+    "nameEn": "Communication Control", "nameJa": "通信制御",
+    "description": "ECUの送信(Tx)/受信(Rx)通信を一時的に有効・無効に切り替えるサービス。リプログラミング中に他ECUからの通信を黙らせる目的などで使う。",
+    "tags": ["診断・通信管理"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "communicationType(通信種別: 通常通信/ネットワーク管理通信等)を指定して、その種別の送受信のみを止めることができる。リプログラミング手順の一部として使われることが多い。",
+      "subFunctions": [
+        {"value": "0x00", "nameEn": "enableRxAndTx", "nameJa": "送受信有効化", "description": "送受信を両方有効に戻す。"},
+        {"value": "0x01", "nameEn": "enableRxAndDisableTx", "nameJa": "受信有効/送信無効", "description": "受信のみ許可し、送信を止める。"},
+        {"value": "0x02", "nameEn": "disableRxAndEnableTx", "nameJa": "受信無効/送信有効", "description": "送信のみ許可し、受信を止める。"},
+        {"value": "0x03", "nameEn": "disableRxAndTx", "nameJa": "送受信無効化", "description": "送受信を両方止める。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + controlType(1byte) + communicationType(1byte)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x28"},
+          {"byteRange": "1", "fieldName": "controlType", "description": "送受信の有効/無効パターン", "exampleValue": "0x03"},
+          {"byteRange": "2", "fieldName": "communicationType", "description": "対象とする通信種別(ノーマル通信/ネットワーク管理通信 等)", "exampleValue": "0x01"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + controlType",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x28+0x40", "exampleValue": "0x68"},
+          {"byteRange": "1", "fieldName": "controlType", "description": "要求のエコー", "exampleValue": "0x03"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x31", "0x7E", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 通常通信の送受信を無効化",
+          "requestBytes": ["0x28", "0x03", "0x01"],
+          "requestExplanation": "controlType=0x03(送受信無効化)、communicationType=0x01(ノーマル通信)を指定。",
+          "responseBytes": ["0x68", "0x03"],
+          "responseExplanation": "要求されたcontrolTypeがエコーされ、通常通信の送受信が無効化されたことを通知する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-29", "category": "SID", "code": "0x29", "codeInt": 41,
+    "nameEn": "Authentication", "nameJa": "認証",
+    "description": "証明書ベース等の認証手順を行い、Security Accessに代わる(または併用する)現代的なアクセス制御を実現するサービス。ISO 14229-1:2020で追加された。",
+    "tags": ["診断・通信管理"], "source": "ISO 14229-1:2020", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "PKI(公開鍵基盤)を用いたチャレンジレスポンス認証や証明書交換に対応する。新しいセキュリティ要求の厳しい車両(特にOTA対応ECU)で採用が進んでいる。",
+      "subFunctions": [
+        {"value": "0x00", "nameEn": "deAuthenticate", "nameJa": "認証解除", "description": "現在の認証状態を解除する。"},
+        {"value": "0x01", "nameEn": "verifyCertificateUnidirectional", "nameJa": "証明書検証(単方向)", "description": "テスタの証明書をECUが一方向で検証する。"},
+        {"value": "0x05", "nameEn": "requestChallengeForAuthentication", "nameJa": "認証用チャレンジ要求", "description": "認証手続き用のチャレンジ値を要求する。"},
+        {"value": "0x08", "nameEn": "authenticationConfiguration", "nameJa": "認証設定確認", "description": "ECUが対応する認証方式の設定を確認する。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + authenticationTask(1byte) + (taskごとの追加パラメータ)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x29"},
+          {"byteRange": "1", "fieldName": "authenticationTask", "description": "実行したい認証手続きの種類", "exampleValue": "0x05"},
+          {"byteRange": "2-N", "fieldName": "communicationConfiguration 等", "description": "taskごとに異なる追加パラメータ", "exampleValue": "0x00"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + authenticationTask + returnValue(+追加データ)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x29+0x40", "exampleValue": "0x69"},
+          {"byteRange": "1", "fieldName": "authenticationTask", "description": "要求のエコー", "exampleValue": "0x05"},
+          {"byteRange": "2", "fieldName": "authenticationReturnParameter", "description": "認証手続きの結果コード", "exampleValue": "0x10"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x24", "0x31", "0x33", "0x35", "0x36", "0x37", "0x7E", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 認証用チャレンジの要求",
+          "requestBytes": ["0x29", "0x05", "0x00"],
+          "requestExplanation": "authenticationTask=0x05(requestChallengeForAuthentication)、通信設定0x00を指定して認証手続きを開始する。",
+          "responseBytes": ["0x69", "0x05", "0x10"],
+          "responseExplanation": "簡略化した例。実際にはこの後にチャレンジ値(乱数)が続き、テスタは証明書/署名で応答する。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-2a", "category": "SID", "code": "0x2A", "codeInt": 42,
+    "nameEn": "Read Data By Periodic Identifier", "nameJa": "周期データ識別子読み出し",
+    "description": "周期送信用のDID(periodic DID)を指定し、ECUに定期的なデータ送信を開始させるサービス。",
+    "tags": ["データ転送"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "毎回0x22でポーリングする代わりに、一度設定すればECU側から自動的に周期送信されるため、波形観測など高頻度モニタリングに向く。stopSending(0x04)で停止する。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "sendAtSlowRate", "nameJa": "低速送信", "description": "低い周期での自動送信を開始する。"},
+        {"value": "0x02", "nameEn": "sendAtMediumRate", "nameJa": "中速送信", "description": "中程度の周期での自動送信を開始する。"},
+        {"value": "0x03", "nameEn": "sendAtFastRate", "nameJa": "高速送信", "description": "高い周期での自動送信を開始する。"},
+        {"value": "0x04", "nameEn": "stopSending", "nameJa": "送信停止", "description": "指定DIDの周期送信を停止する。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + transmissionMode(1byte) + periodicDID(1byte) ×1個以上",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x2A"},
+          {"byteRange": "1", "fieldName": "transmissionMode", "description": "送信レートまたは停止指定", "exampleValue": "0x03"},
+          {"byteRange": "2-N", "fieldName": "periodicDataIdentifier", "description": "周期送信対象のDID(1byte表現)", "exampleValue": "0x12"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 のみ(以降の実データは非同期送信)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x2A+0x40", "exampleValue": "0x6A"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例: periodicDID 0x12 の高速周期送信を開始",
+          "requestBytes": ["0x2A", "0x03", "0x12"],
+          "requestExplanation": "transmissionMode=0x03(高速)でperiodicDID 0x12の自動送信開始を要求する。",
+          "responseBytes": ["0x6A"],
+          "responseExplanation": "要求受理のみを示す肯定応答。以後、ECUから[0x6A, 0x12, データ...]という形の非同期フレームが周期的に送られてくる。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-2c", "category": "SID", "code": "0x2C", "codeInt": 44,
+    "nameEn": "Dynamically Define Data Identifier", "nameJa": "動的データ識別子定義",
+    "description": "複数のDIDやメモリアドレスの断片を組み合わせて、新しい1つの「動的DID」として動的に定義するサービス。",
+    "tags": ["データ転送"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "バラバラの場所にある複数の値を1回のRead Data By Identifier(0x22)でまとめて読みたい場合に、事前にこのサービスでまとめ方を定義しておく。電源OFFで定義が消える実装が多い。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "defineByIdentifier", "nameJa": "DID指定で定義", "description": "既存のDIDの一部分を組み合わせて定義する。"},
+        {"value": "0x02", "nameEn": "defineByMemoryAddress", "nameJa": "メモリアドレス指定で定義", "description": "メモリアドレスを直接指定して定義する。"},
+        {"value": "0x03", "nameEn": "clearDynamicallyDefinedDataIdentifier", "nameJa": "動的DID定義の削除", "description": "定義した動的DIDをクリアする。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + サブファンクション + dynamicDID(2byte) + (sourceDID+位置+サイズ) ×1個以上",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x2C"},
+          {"byteRange": "1", "fieldName": "subFunction", "description": "defineByIdentifier等", "exampleValue": "0x01"},
+          {"byteRange": "2-3", "fieldName": "dynamicallyDefinedDataIdentifier", "description": "新しく定義するDID番号", "exampleValue": "0xF300"},
+          {"byteRange": "4-N", "fieldName": "sourceDID + positionInSourceDataRecord + memorySize", "description": "参照元DIDと、その中の開始位置・サイズ", "exampleValue": "0xF190,0x01,0x04"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + subFunction + dynamicDID(2byte)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x2C+0x40", "exampleValue": "0x6C"},
+          {"byteRange": "1", "fieldName": "subFunction", "description": "要求のエコー", "exampleValue": "0x01"},
+          {"byteRange": "2-3", "fieldName": "dynamicallyDefinedDataIdentifier", "description": "定義されたDID番号のエコー", "exampleValue": "0xF300"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 動的DID 0xF300 を DID 0xF190 の先頭4byteから定義(リクエストが8byteでマルチフレームになる例)",
+          "requestBytes": ["0x2C", "0x01", "0xF3", "0x00", "0xF1", "0x90", "0x01", "0x04"],
+          "requestExplanation": "defineByIdentifier(0x01)で、新DID 0xF300をソースDID 0xF190の1byte目から4byte分として定義する。UDSメッセージはちょうど8byteとなり、Single Frameの上限(7byte)を1byte超えるため、ISO-TPのFirst Frame+Flow Control+Consecutive Frameが必要になる(7byteとの差はわずか1byteだが、境界を超えればマルチフレームが必須になる点に注意)。",
+          "responseBytes": ["0x6C", "0x01", "0xF3", "0x00"],
+          "responseExplanation": "定義が成功し、新しいDID 0xF300が以後0x22で読み出せるようになる。レスポンスは4byteなのでSingle Frame 1個で完結する。",
+          "canFrames": [
+            {
+              "label": "① テスタ→ECU: First Frame(FF, 全長8byte=0x008)",
+              "bytes": ["0x10", "0x08", "0x2C", "0x01", "0xF3", "0x00", "0xF1", "0x90"],
+              "annotations": [{"index": 0, "note": "0x10 = FF PCI上位"}, {"index": 1, "note": "0x08 = 長さ8byte"}]
+            },
+            {
+              "label": "② ECU→テスタ: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+            },
+            {
+              "label": "③ テスタ→ECU: Consecutive Frame #1(CF, SN=1、残り2byte)",
+              "bytes": ["0x21", "0x01", "0x04"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ ECU→テスタ: レスポンス(Single Frame, 長さ=4byte)",
+              "bytes": ["0x04", "0x6C", "0x01", "0xF3", "0x00"],
+              "annotations": [{"index": 0, "note": "0x04 = SF PCI(Single Frame, 長さ4byte)"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-2e", "category": "SID", "code": "0x2E", "codeInt": 46,
+    "nameEn": "Write Data By Identifier", "nameJa": "データ識別子書き込み",
+    "description": "DID(データ識別子)を指定して値を書き込むサービス。VINの設定や補正値の書き込みなどに使う。",
+    "tags": ["データ転送", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "書き込み可能なDIDは限られており、多くはSecurity Access解除や特定セッションが前提条件になる。書き込み失敗時はNRC 0x72(generalProgrammingFailure)等が返ることがある。",
+      "requestFormat": {
+        "summary": "SID + DID(2byte) + dataRecord(可変長)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x2E"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "書き込み先のDID", "exampleValue": "0xF190"},
+          {"byteRange": "3-N", "fieldName": "dataRecord", "description": "書き込む値", "exampleValue": "ASCII 17byte"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + DID(2byte)のみ",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x2E+0x40", "exampleValue": "0x6E"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "書き込んだDIDのエコー", "exampleValue": "0xF190"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x72", "0x7F"],
+      "examples": [
+        {
+          "title": "例: VIN(0xF190, 17byte)の書き込み(リクエスト側がISO-TPマルチフレームになる例)",
+          "requestBytes": ["0x2E", "0xF1", "0x90", "0x57", "0x56", "0x57", "0x5A", "0x5A", "0x5A", "0x31", "0x4B", "0x5A", "0x37", "0x57", "0x30", "0x30", "0x30", "0x30", "0x30", "0x31"],
+          "requestExplanation": "DID 0xF190に対し、17byteのASCII VIN「WVWZZZ1KZ7W000001」を書き込む。UDSメッセージは3+17=20byteになり、7byteを超えるため、今度は要求(テスタ→ECU)側がISO-TPのFirst Frame+Flow Control+Consecutive Frameに分割される(SID 0x19やDID 0xF190の読み出し例ではレスポンス側が分割されたが、書き込みでは向きが逆になる)。",
+          "responseBytes": ["0x6E", "0xF1", "0x90"],
+          "responseExplanation": "書き込んだDIDのみがエコーされ、実データは返らない(書き込み成功の確認のみ)。レスポンスは3byteなのでSingle Frame 1個で完結する。",
+          "canFrames": [
+            {
+              "label": "① テスタ→ECU: First Frame(FF, 全長20byte=0x014)",
+              "bytes": ["0x10", "0x14", "0x2E", "0xF1", "0x90", "0x57", "0x56", "0x57"],
+              "annotations": [
+                {"index": 0, "note": "0x10 = FF PCI上位(長さ12bitの上位4bit=0)"},
+                {"index": 1, "note": "0x14 = 長さ下位8bit(20byte)"}
+              ]
+            },
+            {
+              "label": "② ECU→テスタ: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+            },
+            {
+              "label": "③ テスタ→ECU: Consecutive Frame #1(CF, SN=1)",
+              "bytes": ["0x21", "0x5A", "0x5A", "0x5A", "0x31", "0x4B", "0x5A", "0x37"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ テスタ→ECU: Consecutive Frame #2(CF, SN=2、残り7byte)",
+              "bytes": ["0x22", "0x57", "0x30", "0x30", "0x30", "0x30", "0x30", "0x31"],
+              "annotations": [{"index": 0, "note": "0x22 = CF PCI(0x2)+SN=2"}]
+            },
+            {
+              "label": "⑤ ECU→テスタ: レスポンス(Single Frame, 長さ=3byte)",
+              "bytes": ["0x03", "0x6E", "0xF1", "0x90"],
+              "annotations": [{"index": 0, "note": "0x03 = SF PCI(Single Frame, 長さ3byte)"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-2f", "category": "SID", "code": "0x2F", "codeInt": 47,
+    "nameEn": "Input Output Control By Identifier", "nameJa": "I/O制御",
+    "description": "入出力信号を一時的に制御する(アクチュエータの強制動作テスト等)サービス。",
+    "tags": ["I/O制御", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "ファンやリレーなどのアクチュエータを診断目的で強制的に動かす際に使う代表的なサービス。安全のため拡張診断セッション+特定の前提条件(エンジン停止中のみ等)でしか実行できないようにECU側で制限されることが多い。テスト終了後はreturnControlToECU(0x00)で必ず制御をECUに戻す。",
+      "requestFormat": {
+        "summary": "SID + DID(2byte) + inputOutputControlParameter(1byte) + controlState(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x2F"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "制御対象の入出力DID", "exampleValue": "0x1234"},
+          {"byteRange": "3", "fieldName": "inputOutputControlParameter", "description": "0=returnControlToECU, 1=resetToDefault, 2=freezeCurrentState, 3=shortTermAdjustment", "exampleValue": "0x03"},
+          {"byteRange": "4-N", "fieldName": "controlState", "description": "shortTermAdjustment時に指定する制御値", "exampleValue": "0x80"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + DID(2byte) + controlStatusRecord",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x2F+0x40", "exampleValue": "0x6F"},
+          {"byteRange": "1-2", "fieldName": "dataIdentifier", "description": "要求DIDのエコー", "exampleValue": "0x1234"},
+          {"byteRange": "3-N", "fieldName": "controlStatusRecord", "description": "現在の制御状態", "exampleValue": "0x03,0x80"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x7F"],
+      "examples": [
+        {
+          "title": "例: DID 0x1234 を値0x80で強制制御",
+          "requestBytes": ["0x2F", "0x12", "0x34", "0x03", "0x80"],
+          "requestExplanation": "shortTermAdjustment(0x03)でDID 0x1234の出力を値0x80に強制する。",
+          "responseBytes": ["0x6F", "0x12", "0x34", "0x03", "0x80"],
+          "responseExplanation": "指定した制御パラメータと制御値がエコーされ、制御が反映されたことを示す。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-31", "category": "SID", "code": "0x31", "codeInt": 49,
+    "nameEn": "Routine Control", "nameJa": "ルーチン制御",
+    "description": "RID(ルーチン識別子)で指定したルーチン(自己診断、消去処理、初期化処理等)を開始/停止/結果取得するサービス。",
+    "tags": ["ルーチン", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "リプログラミング時の「メモリ消去」「プログラミング前提条件チェック」「書き込み後チェックサム検証」など、定型処理をRIDとして呼び出す。RIDの番号と中身は基本的にOEM/ECU実装依存。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "startRoutine", "nameJa": "ルーチン開始", "description": "指定RIDのルーチンを開始する。"},
+        {"value": "0x02", "nameEn": "stopRoutine", "nameJa": "ルーチン停止", "description": "実行中のルーチンを停止する。"},
+        {"value": "0x03", "nameEn": "requestRoutineResults", "nameJa": "ルーチン結果取得", "description": "完了したルーチンの結果を取得する。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + サブファンクション + RID(2byte) + routineControlOptionRecord(任意)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x31"},
+          {"byteRange": "1", "fieldName": "routineControlType", "description": "start/stop/requestResults", "exampleValue": "0x01"},
+          {"byteRange": "2-3", "fieldName": "routineIdentifier", "description": "実行したいルーチンのRID", "exampleValue": "0x0203"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + サブファンクション + RID(2byte) + routineStatusRecord(任意)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x31+0x40", "exampleValue": "0x71"},
+          {"byteRange": "1", "fieldName": "routineControlType", "description": "要求のエコー", "exampleValue": "0x01"},
+          {"byteRange": "2-3", "fieldName": "routineIdentifier", "description": "RIDのエコー", "exampleValue": "0x0203"},
+          {"byteRange": "4-N", "fieldName": "routineStatusRecord", "description": "ルーチンの実行結果(任意、RID定義依存)", "exampleValue": "0x00 (成功)"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x24", "0x31", "0x33", "0x7F"],
+      "examples": [
+        {
+          "title": "例: RID 0x0203(メモリ消去)の開始",
+          "requestBytes": ["0x31", "0x01", "0x02", "0x03"],
+          "requestExplanation": "startRoutine(0x01)でRID 0x0203(EraseMemoryの一般的な例)の実行を要求する。",
+          "responseBytes": ["0x71", "0x01", "0x02", "0x03"],
+          "responseExplanation": "ルーチンが正常に開始(または完了)したことを示す。長時間かかる場合はNRC 0x78(RCR-RP)で保留応答が先に返ることもある。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-34", "category": "SID", "code": "0x34", "codeInt": 52,
+    "nameEn": "Request Download", "nameJa": "ダウンロード要求",
+    "description": "ソフトウェアダウンロード(テスタからECUへの書き込み)を開始するための要求を行うサービス。Transfer Data(0x36)の前段で使う。",
+    "tags": ["アップロード/ダウンロード"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "プログラミングセッション+Security Access解除後に実行するのが一般的。応答で得られるmaxNumberOfBlockLengthを超えないサイズでTransfer Dataを分割送信する必要がある。",
+      "requestFormat": {
+        "summary": "SID + dataFormatIdentifier(1byte) + addressAndLengthFormatIdentifier(1byte) + memoryAddress(可変) + memorySize(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x34"},
+          {"byteRange": "1", "fieldName": "dataFormatIdentifier", "description": "圧縮/暗号化方式の指定(0x00=無し)", "exampleValue": "0x00"},
+          {"byteRange": "2", "fieldName": "addressAndLengthFormatIdentifier", "description": "アドレス/サイズのバイト数指定", "exampleValue": "0x44"},
+          {"byteRange": "3-N", "fieldName": "memoryAddress + memorySize", "description": "書き込み開始アドレスと総サイズ", "exampleValue": "0x00100000, 0x00010000"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + lengthFormatIdentifier(1byte) + maxNumberOfBlockLength(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x34+0x40", "exampleValue": "0x74"},
+          {"byteRange": "1", "fieldName": "lengthFormatIdentifier", "description": "上位nibbleがmaxNumberOfBlockLengthのbyte数", "exampleValue": "0x20"},
+          {"byteRange": "2-N", "fieldName": "maxNumberOfBlockLength", "description": "Transfer Data 1回あたりの最大データ長", "exampleValue": "0x0400 (=1024byte)"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x70", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 0x00100000番地へ0x10000byteのダウンロード要求(リクエストが11byteでマルチフレームになる例)",
+          "requestBytes": ["0x34", "0x00", "0x44", "0x00", "0x10", "0x00", "0x00", "0x00", "0x01", "0x00", "0x00"],
+          "requestExplanation": "無圧縮(dataFormatIdentifier=0x00)、アドレス4byte/サイズ4byte指定で、開始アドレス0x00100000・総サイズ0x00010000を要求する。UDSメッセージは11byteとSingle Frameの上限(7byte)を超えるため、ISO-TPのマルチフレームになる。",
+          "responseBytes": ["0x74", "0x20", "0x04", "0x00"],
+          "responseExplanation": "lengthFormatIdentifier=0x20(maxNumberOfBlockLengthは2byte表現)、値は0x0400=1024byteで、これを上限としてTransfer Dataを分割していく。レスポンスは4byteなのでSingle Frame 1個で完結する。",
+          "canFrames": [
+            {
+              "label": "① テスタ→ECU: First Frame(FF, 全長11byte=0x00B)",
+              "bytes": ["0x10", "0x0B", "0x34", "0x00", "0x44", "0x00", "0x10", "0x00"],
+              "annotations": [{"index": 0, "note": "0x10 = FF PCI上位"}, {"index": 1, "note": "0x0B = 長さ11byte"}]
+            },
+            {
+              "label": "② ECU→テスタ: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+            },
+            {
+              "label": "③ テスタ→ECU: Consecutive Frame #1(CF, SN=1、残り5byte)",
+              "bytes": ["0x21", "0x00", "0x00", "0x01", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ ECU→テスタ: レスポンス(Single Frame, 長さ=4byte)",
+              "bytes": ["0x04", "0x74", "0x20", "0x04", "0x00"],
+              "annotations": [{"index": 0, "note": "0x04 = SF PCI(Single Frame, 長さ4byte)"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-35", "category": "SID", "code": "0x35", "codeInt": 53,
+    "nameEn": "Request Upload", "nameJa": "アップロード要求",
+    "description": "ECUからのデータアップロード(テスタ側への読み出し)を開始するための要求を行うサービス。メモリダンプ取得などに使う。",
+    "tags": ["アップロード/ダウンロード"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "フォーマットはRequest Download(0x34)と同一で、方向がECU→テスタになる点のみが異なる。応答で得たmaxNumberOfBlockLengthに従いTransfer Data(0x36)を繰り返してデータを受信する。",
+      "requestFormat": {
+        "summary": "SID + dataFormatIdentifier(1byte) + addressAndLengthFormatIdentifier(1byte) + memoryAddress(可変) + memorySize(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x35"},
+          {"byteRange": "1", "fieldName": "dataFormatIdentifier", "description": "圧縮/暗号化方式の指定", "exampleValue": "0x00"},
+          {"byteRange": "2", "fieldName": "addressAndLengthFormatIdentifier", "description": "アドレス/サイズのバイト数指定", "exampleValue": "0x44"},
+          {"byteRange": "3-N", "fieldName": "memoryAddress + memorySize", "description": "読み出し開始アドレスと総サイズ", "exampleValue": "0x00100000, 0x00001000"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + lengthFormatIdentifier(1byte) + maxNumberOfBlockLength(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x35+0x40", "exampleValue": "0x75"},
+          {"byteRange": "1", "fieldName": "lengthFormatIdentifier", "description": "上位nibbleがmaxNumberOfBlockLengthのbyte数", "exampleValue": "0x20"},
+          {"byteRange": "2-N", "fieldName": "maxNumberOfBlockLength", "description": "Transfer Data 1回あたりの最大データ長", "exampleValue": "0x0400"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x70", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 0x00100000番地から0x1000byteのアップロード要求(リクエストが11byteでマルチフレームになる例)",
+          "requestBytes": ["0x35", "0x00", "0x44", "0x00", "0x10", "0x00", "0x00", "0x00", "0x00", "0x10", "0x00"],
+          "requestExplanation": "開始アドレス0x00100000、総サイズ0x00001000のアップロード(読み出し)を要求する。UDSメッセージは11byteとSingle Frameの上限(7byte)を超えるため、ISO-TPのマルチフレームになる。",
+          "responseBytes": ["0x75", "0x20", "0x04", "0x00"],
+          "responseExplanation": "maxNumberOfBlockLength=0x0400(1024byte)を上限として、以後Transfer Dataで実データを受信する。レスポンスは4byteなのでSingle Frame 1個で完結する。",
+          "canFrames": [
+            {
+              "label": "① テスタ→ECU: First Frame(FF, 全長11byte=0x00B)",
+              "bytes": ["0x10", "0x0B", "0x35", "0x00", "0x44", "0x00", "0x10", "0x00"],
+              "annotations": [{"index": 0, "note": "0x10 = FF PCI上位"}, {"index": 1, "note": "0x0B = 長さ11byte"}]
+            },
+            {
+              "label": "② ECU→テスタ: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+            },
+            {
+              "label": "③ テスタ→ECU: Consecutive Frame #1(CF, SN=1、残り5byte)",
+              "bytes": ["0x21", "0x00", "0x00", "0x00", "0x10", "0x00"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ ECU→テスタ: レスポンス(Single Frame, 長さ=4byte)",
+              "bytes": ["0x04", "0x75", "0x20", "0x04", "0x00"],
+              "annotations": [{"index": 0, "note": "0x04 = SF PCI(Single Frame, 長さ4byte)"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-36", "category": "SID", "code": "0x36", "codeInt": 54,
+    "nameEn": "Transfer Data", "nameJa": "データ転送",
+    "description": "Request Download/Upload(0x34/0x35)の後に、実際のデータ本体を分割して転送するサービス。",
+    "tags": ["アップロード/ダウンロード", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "blockSequenceCounterは0x01から始まり、1byteなので0xFFの次は0x00に戻る。順序がずれるとNRC 0x73(wrongBlockSequenceCounter)になるため、再送時の扱いに注意が必要。",
+      "requestFormat": {
+        "summary": "SID + blockSequenceCounter(1byte) + transferRequestParameterRecord(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x36"},
+          {"byteRange": "1", "fieldName": "blockSequenceCounter", "description": "1から始まり1ずつ増加するブロック番号", "exampleValue": "0x01"},
+          {"byteRange": "2-N", "fieldName": "transferRequestParameterRecord", "description": "ダウンロード時はこのブロックの実データ本体", "exampleValue": "0xDE,0xAD,0xBE,0xEF,..."}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + blockSequenceCounter + transferResponseParameterRecord(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x36+0x40", "exampleValue": "0x76"},
+          {"byteRange": "1", "fieldName": "blockSequenceCounter", "description": "受理したブロック番号のエコー", "exampleValue": "0x01"},
+          {"byteRange": "2-N", "fieldName": "transferResponseParameterRecord", "description": "アップロード時はこのブロックの実データ本体", "exampleValue": "(ダウンロード時は通常無し)"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x31", "0x71", "0x72", "0x73", "0x7F", "0x92", "0x93"],
+      "examples": [
+        {
+          "title": "例①: 小さいブロックの転送(Single Frameで完結)",
+          "requestBytes": ["0x36", "0x01", "0xDE", "0xAD", "0xBE", "0xEF"],
+          "requestExplanation": "blockSequenceCounter=0x01として、このブロックの実データ4byte(0xDE,0xAD,0xBE,0xEF)を送信する。UDSメッセージは6byteなのでSingle Frame 1個で完結する。",
+          "responseBytes": ["0x76", "0x01"],
+          "responseExplanation": "受理したブロック番号がエコーされる。書き込み失敗時はNRC 0x72等が返る。"
+        },
+        {
+          "title": "例②: より大きいブロックの転送(マルチフレームになる場合)",
+          "requestBytes": ["0x36", "0x01", "0x00", "0x01", "0x02", "0x03", "0x04", "0x05", "0x06", "0x07", "0x08", "0x09", "0x0A", "0x0B", "0x0C", "0x0D", "0x0E", "0x0F", "0x10", "0x11"],
+          "requestExplanation": "blockSequenceCounter=0x01に続き、このブロックの実データ18byteを送信する(合計20byte)。Request Download(0x34)等で取り決めたmaxNumberOfBlockLength(例: 1024byte)までは1回のTransfer Dataで送れるため、実際の転送では数百byte〜数KB規模になることが多く、その場合はCFが今回の例よりはるかに多く続く(ここでは仕組みを示すため18byteの小さい例にしている)。",
+          "responseBytes": ["0x76", "0x01"],
+          "responseExplanation": "受理したブロック番号がエコーされる。レスポンスは2byteなのでSingle Frame 1個で完結する。",
+          "canFrames": [
+            {
+              "label": "① テスタ→ECU: First Frame(FF, 全長20byte=0x014)",
+              "bytes": ["0x10", "0x14", "0x36", "0x01", "0x00", "0x01", "0x02", "0x03"],
+              "annotations": [{"index": 0, "note": "0x10 = FF PCI上位"}, {"index": 1, "note": "0x14 = 長さ20byte"}]
+            },
+            {
+              "label": "② ECU→テスタ: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+            },
+            {
+              "label": "③ テスタ→ECU: Consecutive Frame #1(CF, SN=1)",
+              "bytes": ["0x21", "0x04", "0x05", "0x06", "0x07", "0x08", "0x09", "0x0A"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ テスタ→ECU: Consecutive Frame #2(CF, SN=2、残り7byte)",
+              "bytes": ["0x22", "0x0B", "0x0C", "0x0D", "0x0E", "0x0F", "0x10", "0x11"],
+              "annotations": [{"index": 0, "note": "0x22 = CF PCI(0x2)+SN=2"}]
+            },
+            {
+              "label": "⑤ ECU→テスタ: レスポンス(Single Frame, 長さ=2byte)",
+              "bytes": ["0x02", "0x76", "0x01"],
+              "annotations": [{"index": 0, "note": "0x02 = SF PCI(Single Frame, 長さ2byte)"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-37", "category": "SID", "code": "0x37", "codeInt": 55,
+    "nameEn": "Request Transfer Exit", "nameJa": "転送終了要求",
+    "description": "Transfer Data(0x36)による一連のデータ転送が完了したことを通知するサービス。",
+    "tags": ["アップロード/ダウンロード"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "ダウンロードの場合、ここでECU側がチェックサム検証等を行うことが多く、検証失敗時はNRC 0x72が返る。多くのリプログラミング手順では、この後にRoutine Control(0x31)で書き込み後チェックを行う。",
+      "requestFormat": {
+        "summary": "SID + transferRequestParameterRecord(任意)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x37"},
+          {"byteRange": "1-N", "fieldName": "transferRequestParameterRecord", "description": "ECU実装依存の追加終了パラメータ(任意)", "exampleValue": "(無し)"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + transferResponseParameterRecord(任意)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x37+0x40", "exampleValue": "0x77"},
+          {"byteRange": "1-N", "fieldName": "transferResponseParameterRecord", "description": "ECU実装依存の追加終了情報(任意)", "exampleValue": "(無し)"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x24", "0x31", "0x72", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 転送終了の通知",
+          "requestBytes": ["0x37"],
+          "requestExplanation": "追加パラメータなしで転送終了を通知する。",
+          "responseBytes": ["0x77"],
+          "responseExplanation": "ECU側でのチェックサム検証等が成功し、転送シーケンスが正常に完了したことを示す。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-38", "category": "SID", "code": "0x38", "codeInt": 56,
+    "nameEn": "Request File Transfer", "nameJa": "ファイル転送要求",
+    "description": "ファイル単位でのデータ転送(作成・削除・読み書き・ディレクトリ一覧)を要求するサービス。ログファイルの取得などに使う。",
+    "tags": ["アップロード/ダウンロード"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "ファイルパスをASCII文字列で指定する点がRequest Download/Upload(アドレス指定)と異なる。応答で得たmaxNumberOfBlockLengthに従い、実データはTransfer Data(0x36)で転送する。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "AddFile", "nameJa": "ファイル作成", "description": "新しいファイルを作成して書き込む。"},
+        {"value": "0x02", "nameEn": "DeleteFile", "nameJa": "ファイル削除", "description": "指定ファイルを削除する。"},
+        {"value": "0x04", "nameEn": "ReadFile", "nameJa": "ファイル読み出し", "description": "指定ファイルを読み出す。"},
+        {"value": "0x05", "nameEn": "ReadDir", "nameJa": "ディレクトリ一覧取得", "description": "指定ディレクトリのファイル一覧を取得する。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + modeOfOperation(1byte) + filePathAndNameLength(2byte) + filePathAndName + (モードに応じた追加パラメータ)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x38"},
+          {"byteRange": "1", "fieldName": "modeOfOperation", "description": "ファイル操作の種類", "exampleValue": "0x04"},
+          {"byteRange": "2-3", "fieldName": "filePathAndNameLength", "description": "続くパス文字列のバイト長", "exampleValue": "0x000C"},
+          {"byteRange": "4-N", "fieldName": "filePathAndName", "description": "ASCIIのファイルパス", "exampleValue": "\"/log/dtc.log\""}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + modeOfOperation + lengthFormatIdentifier + maxNumberOfBlockLength(+モード固有データ)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x38+0x40", "exampleValue": "0x78"},
+          {"byteRange": "1", "fieldName": "modeOfOperation", "description": "要求のエコー", "exampleValue": "0x04"},
+          {"byteRange": "2-N", "fieldName": "lengthFormatIdentifier + maxNumberOfBlockLength", "description": "以後のTransfer Dataの最大ブロック長", "exampleValue": "0x02,0x0400"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x70", "0x7F"],
+      "examples": [
+        {
+          "title": "例: \"/log/dtc.log\" の読み出し要求(リクエストが16byteでマルチフレームになる例)",
+          "requestBytes": ["0x38", "0x04", "0x00", "0x0C", "0x2F", "0x6C", "0x6F", "0x67", "0x2F", "0x64", "0x74", "0x63", "0x2E", "0x6C", "0x6F", "0x67"],
+          "requestExplanation": "ReadFile(0x04)で、12byteのASCIIパス \"/log/dtc.log\" を指定して読み出しを要求する。UDSメッセージは16byteとSingle Frameの上限(7byte)を超えるため、ISO-TPのマルチフレームになる。",
+          "responseBytes": ["0x78", "0x04", "0x02", "0x04", "0x00"],
+          "responseExplanation": "maxNumberOfBlockLength=0x0400(1024byte)が返り、以後Transfer Data(0x36)でファイル本体を受信する。レスポンスは5byteなのでSingle Frame 1個で完結する。",
+          "canFrames": [
+            {
+              "label": "① テスタ→ECU: First Frame(FF, 全長16byte=0x010)",
+              "bytes": ["0x10", "0x10", "0x38", "0x04", "0x00", "0x0C", "0x2F", "0x6C"],
+              "annotations": [{"index": 0, "note": "0x10 = FF PCI上位"}, {"index": 1, "note": "0x10 = 長さ16byte"}]
+            },
+            {
+              "label": "② ECU→テスタ: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+            },
+            {
+              "label": "③ テスタ→ECU: Consecutive Frame #1(CF, SN=1)",
+              "bytes": ["0x21", "0x6F", "0x67", "0x2F", "0x64", "0x74", "0x63", "0x2E"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ テスタ→ECU: Consecutive Frame #2(CF, SN=2、残り3byte)",
+              "bytes": ["0x22", "0x6C", "0x6F", "0x67"],
+              "annotations": [{"index": 0, "note": "0x22 = CF PCI(0x2)+SN=2"}]
+            },
+            {
+              "label": "⑤ ECU→テスタ: レスポンス(Single Frame, 長さ=5byte)",
+              "bytes": ["0x05", "0x78", "0x04", "0x02", "0x04", "0x00"],
+              "annotations": [{"index": 0, "note": "0x05 = SF PCI(Single Frame, 長さ5byte)"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-3d", "category": "SID", "code": "0x3D", "codeInt": 61,
+    "nameEn": "Write Memory By Address", "nameJa": "アドレス指定メモリ書き込み",
+    "description": "メモリアドレスを直接指定してデータを書き込むサービス。Read Memory By Address(0x23)の書き込み版。",
+    "tags": ["データ転送"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "生のメモリ書き込みであり危険度が高いため、拡張診断セッション+Security Access解除が前提条件になることがほとんど。誤用するとECUが正常に動作しなくなるリスクがある。",
+      "requestFormat": {
+        "summary": "SID + addressAndLengthFormatIdentifier(1byte) + memoryAddress(可変) + memorySize(可変) + dataRecord(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x3D"},
+          {"byteRange": "1", "fieldName": "addressAndLengthFormatIdentifier", "description": "アドレス/サイズのバイト数指定", "exampleValue": "0x12"},
+          {"byteRange": "2-5", "fieldName": "memoryAddress", "description": "書き込み開始アドレス", "exampleValue": "0x00002000"},
+          {"byteRange": "6", "fieldName": "memorySize", "description": "書き込みサイズ", "exampleValue": "0x02"},
+          {"byteRange": "7-N", "fieldName": "dataRecord", "description": "書き込むデータ本体", "exampleValue": "0xAB,0xCD"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + addressAndLengthFormatIdentifier + memoryAddress + memorySize",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x3D+0x40", "exampleValue": "0x7D"},
+          {"byteRange": "1-N", "fieldName": "addressAndLengthFormatIdentifier + memoryAddress + memorySize", "description": "書き込み先アドレス情報のエコー", "exampleValue": "0x12,0x00002000,0x02"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x22", "0x31", "0x33", "0x72", "0x7F"],
+      "examples": [
+        {
+          "title": "例: アドレス0x00002000へ2byte書き込み(リクエストが9byteでマルチフレームになる例)",
+          "requestBytes": ["0x3D", "0x12", "0x00", "0x00", "0x20", "0x00", "0x02", "0xAB", "0xCD"],
+          "requestExplanation": "アドレス0x00002000に対し、2byteのデータ0xAB,0xCDの書き込みを要求する。UDSメッセージは9byteとSingle Frameの上限(7byte)を超えるため、ISO-TPのマルチフレームになる。",
+          "responseBytes": ["0x7D", "0x12", "0x00", "0x00", "0x20", "0x00", "0x02"],
+          "responseExplanation": "書き込み先のアドレス情報がエコーされ、書き込み成功を示す。レスポンスはちょうど7byteで、Single Frameが運べる最大長に一致する境界例。",
+          "canFrames": [
+            {
+              "label": "① テスタ→ECU: First Frame(FF, 全長9byte=0x009)",
+              "bytes": ["0x10", "0x09", "0x3D", "0x12", "0x00", "0x00", "0x20", "0x00"],
+              "annotations": [{"index": 0, "note": "0x10 = FF PCI上位"}, {"index": 1, "note": "0x09 = 長さ9byte"}]
+            },
+            {
+              "label": "② ECU→テスタ: Flow Control(FC, Continue To Send)",
+              "bytes": ["0x30", "0x00", "0x00"],
+              "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+            },
+            {
+              "label": "③ テスタ→ECU: Consecutive Frame #1(CF, SN=1、残り3byte)",
+              "bytes": ["0x21", "0x02", "0xAB", "0xCD"],
+              "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+            },
+            {
+              "label": "④ ECU→テスタ: レスポンス(Single Frame, 長さ=7byte)",
+              "bytes": ["0x07", "0x7D", "0x12", "0x00", "0x00", "0x20", "0x00", "0x02"],
+              "annotations": [{"index": 0, "note": "0x07 = SF PCI(Single Frame, 長さ7byte=上限)"}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-3e", "category": "SID", "code": "0x3E", "codeInt": 62,
+    "nameEn": "Tester Present", "nameJa": "テスタープレゼント",
+    "description": "セッションタイムアウト(S3クライアント時間)を防ぐため、テスタが定期的に自分の存在をECUへ通知するサービス。",
+    "tags": ["診断・通信管理", "頻出"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "拡張診断セッションやプログラミングセッションを維持し続けたい場合、S3時間(既定5秒)より短い周期(一般的に2秒間隔)で送信し続ける。suppressPosRspMsgIndicationBit(サブファンクションのbit7)を立てると応答を抑制し、バス負荷を下げられる。",
+      "subFunctions": [
+        {"value": "0x00", "nameEn": "zeroSubFunction", "nameJa": "固定値0", "description": "唯一のサブファンクション値。bit7は応答抑制ビット。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + 0x00(固定)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x3E"},
+          {"byteRange": "1", "fieldName": "zeroSubFunction", "description": "常に0x00(bit7=1で応答抑制)", "exampleValue": "0x00"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + 0x00",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x3E+0x40", "exampleValue": "0x7E"},
+          {"byteRange": "1", "fieldName": "zeroSubFunction", "description": "要求のエコー", "exampleValue": "0x00"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13"],
+      "examples": [
+        {
+          "title": "例: セッション維持のための定期送信",
+          "requestBytes": ["0x3E", "0x00"],
+          "requestExplanation": "2秒程度の周期でこのリクエストを送り続け、セッションタイムアウトを防ぐ。",
+          "responseBytes": ["0x7E", "0x00"],
+          "responseExplanation": "応答自体に意味のあるデータはなく、通信が生きていることの確認のみが目的。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-84", "category": "SID", "code": "0x84", "codeInt": 132,
+    "nameEn": "Secured Data Transmission", "nameJa": "セキュアデータ伝送",
+    "description": "暗号化・署名などのセキュアな手法でカプセル化されたデータを送受信するサービス。内部のペイロード形式はアプリケーション(または別の標準)が定義する。",
+    "tags": ["診断・通信管理"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "ISO 14229-1自体はカプセル(コンテナ)の枠だけを規定し、中身のセキュアプロトコルはOEM/上位標準依存。Authentication(0x29)と組み合わせて使われることが多い。",
+      "requestFormat": {
+        "summary": "SID + securityDataRequestRecord(可変、暗号化ペイロード)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x84"},
+          {"byteRange": "1-N", "fieldName": "securityDataRequestRecord", "description": "暗号化/署名済みのアプリケーション固有データ", "exampleValue": "(opaque)"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + securityDataResponseRecord(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x84+0x40", "exampleValue": "0xC4"},
+          {"byteRange": "1-N", "fieldName": "securityDataResponseRecord", "description": "暗号化/署名済みの応答データ", "exampleValue": "(opaque)"}
+        ]
+      },
+      "relatedNrcCodes": ["0x13", "0x24", "0x31", "0x33", "0x72", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 暗号化ペイロードの送受信(概念例)",
+          "requestBytes": ["0x84", "0x01", "0x02", "0x03"],
+          "requestExplanation": "実際には暗号化/署名済みのバイト列が続く。ここでは構造を示すための簡略表記。",
+          "responseBytes": ["0xC4", "0x10", "0x20"],
+          "responseExplanation": "同様に暗号化された応答ペイロードが返る。内容の解釈にはアプリケーション固有の実装が必要。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-85", "category": "SID", "code": "0x85", "codeInt": 133,
+    "nameEn": "Control DTC Setting", "nameJa": "DTC設定制御",
+    "description": "DTC(故障コード)の検出・記録の有効/無効を一時的に切り替えるサービス。アクチュエータテスト中に誤ったDTCが記録されるのを防ぐ目的などで使う。",
+    "tags": ["診断・通信管理"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "I/O制御(0x2F)でアクチュエータを強制動作させる前にDTC検出をoffにし、テスト終了後はonに戻す、という使い方が典型的。onに戻し忘れると本来検出すべき故障が記録されなくなるため注意。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "on", "nameJa": "有効化", "description": "DTCの検出・記録を有効にする(通常状態)。"},
+        {"value": "0x02", "nameEn": "off", "nameJa": "無効化", "description": "DTCの検出・記録を一時的に無効にする。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + DTCSettingType(1byte) + DTCSettingControlOptionRecord(任意)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x85"},
+          {"byteRange": "1", "fieldName": "DTCSettingType", "description": "on(0x01)/off(0x02)", "exampleValue": "0x02"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + DTCSettingType",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x85+0x40", "exampleValue": "0xC5"},
+          {"byteRange": "1", "fieldName": "DTCSettingType", "description": "要求のエコー", "exampleValue": "0x02"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例: DTC記録の一時無効化",
+          "requestBytes": ["0x85", "0x02"],
+          "requestExplanation": "DTCSettingType=0x02(off)でDTCの検出・記録を一時的に止める。",
+          "responseBytes": ["0xC5", "0x02"],
+          "responseExplanation": "要求がエコーされ、以後のDTC検出が無効化されたことを示す。テスト後は0x01(on)で必ず戻すこと。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-86", "category": "SID", "code": "0x86", "codeInt": 134,
+    "nameEn": "Response On Event", "nameJa": "イベント応答",
+    "description": "指定したイベント(DTC状態変化、タイマー、特定DIDの変化等)が発生した際に、ECUが自動で指定サービスの応答を返すよう設定するサービス。",
+    "tags": ["診断・通信管理"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "ポーリングし続ける代わりに「変化があったら知らせて」という使い方ができる。実装しているECUは比較的少ない。",
+      "subFunctions": [
+        {"value": "0x00", "nameEn": "stopResponseOnEvent", "nameJa": "イベント応答停止", "description": "設定済みのイベント応答を停止する。"},
+        {"value": "0x01", "nameEn": "onDTCStatusChange", "nameJa": "DTC状態変化時", "description": "指定DTCのステータスが変化した際に応答する。"},
+        {"value": "0x03", "nameEn": "onChangeOfDataIdentifier", "nameJa": "DID値変化時", "description": "指定DIDの値が変化した際に応答する。"},
+        {"value": "0x05", "nameEn": "startResponseOnEvent", "nameJa": "イベント応答開始", "description": "設定済みのイベント監視を開始する。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + eventType(1byte) + eventWindowTime(1byte) + eventTypeRecord(可変) + serviceToRespondToRecord(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x86"},
+          {"byteRange": "1", "fieldName": "eventType", "description": "監視したいイベントの種類", "exampleValue": "0x03"},
+          {"byteRange": "2", "fieldName": "eventWindowTime", "description": "監視を有効にする時間幅", "exampleValue": "0x00 (無限)"},
+          {"byteRange": "3-N", "fieldName": "eventTypeRecord + serviceToRespondToRecord", "description": "監視対象パラメータと、発火時に実行したいサービスの指定", "exampleValue": "DID,SID..."}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + eventType + numberOfIdentifiedEvents + eventWindowTime + eventTypeRecordのエコー",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x86+0x40", "exampleValue": "0xC6"},
+          {"byteRange": "1", "fieldName": "eventType", "description": "要求のエコー", "exampleValue": "0x03"},
+          {"byteRange": "2", "fieldName": "numberOfIdentifiedEvents", "description": "現在登録されているイベント数", "exampleValue": "0x01"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例: DID変化監視の設定(概念例)",
+          "requestBytes": ["0x86", "0x03", "0x00", "0x22", "0xF1", "0x90"],
+          "requestExplanation": "eventType=0x03(onChangeOfDataIdentifier)で、DID 0xF190の変化を無期限(0x00)で監視するよう設定する簡略例。",
+          "responseBytes": ["0xC6", "0x03", "0x01", "0x00"],
+          "responseExplanation": "設定が受理され、1件のイベント監視が登録されたことを示す。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sid-87", "category": "SID", "code": "0x87", "codeInt": 135,
+    "nameEn": "Link Control", "nameJa": "リンク制御",
+    "description": "通信リンクのボーレート(通信速度)等を変更するサービス。リプログラミング時に高速ボーレートへ一時的に切り替える目的で使われる。",
+    "tags": ["診断・通信管理"], "source": "ISO 14229-1", "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "usageNotes": "verifyBaudrateTransition(検証)→transitionBaudrate(実切替)の2段階で安全に切り替える設計になっている。切替後は双方が新ボーレートで通信を継続できることを確認する必要がある。",
+      "subFunctions": [
+        {"value": "0x01", "nameEn": "verifyBaudrateTransitionWithFixedBaudrate", "nameJa": "固定ボーレートでの遷移検証", "description": "規定済みのボーレート識別子で遷移可能か検証する。"},
+        {"value": "0x02", "nameEn": "verifyBaudrateTransitionWithSpecificBaudrate", "nameJa": "任意ボーレートでの遷移検証", "description": "具体的なボーレート値を指定して遷移可能か検証する。"},
+        {"value": "0x03", "nameEn": "transitionBaudrate", "nameJa": "ボーレート遷移実行", "description": "検証済みのボーレートへ実際に切り替える。"}
+      ],
+      "requestFormat": {
+        "summary": "SID + linkControlType(1byte) + baudrateIdentifier等(可変)",
+        "fields": [
+          {"byteRange": "0", "fieldName": "SID", "description": "サービスID", "exampleValue": "0x87"},
+          {"byteRange": "1", "fieldName": "linkControlType", "description": "検証/遷移の種類", "exampleValue": "0x01"},
+          {"byteRange": "2-N", "fieldName": "baudrateIdentifier", "description": "固定ボーレート識別子、または具体的なボーレート値", "exampleValue": "0x05"}
+        ]
+      },
+      "positiveResponseFormat": {
+        "summary": "SID+0x40 + linkControlType",
+        "fields": [
+          {"byteRange": "0", "fieldName": "Response SID", "description": "0x87+0x40", "exampleValue": "0xC7"},
+          {"byteRange": "1", "fieldName": "linkControlType", "description": "要求のエコー", "exampleValue": "0x01"}
+        ]
+      },
+      "relatedNrcCodes": ["0x12", "0x13", "0x22", "0x24", "0x31", "0x7F"],
+      "examples": [
+        {
+          "title": "例: 固定ボーレートへの遷移検証→実行",
+          "requestBytes": ["0x87", "0x01", "0x05"],
+          "requestExplanation": "verifyBaudrateTransitionWithFixedBaudrate(0x01)で、識別子0x05(例: 500kbps相当)への遷移が可能か検証する。",
+          "responseBytes": ["0xC7", "0x01"],
+          "responseExplanation": "検証OKの応答。続けて[0x87,0x03]のtransitionBaudrateを送信すると実際にボーレートが切り替わる。"
+        }
+      ]
+    }
+  }
+]

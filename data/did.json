@@ -1,0 +1,139 @@
+[
+  {"id": "did-f180", "category": "DID", "code": "0xF180", "codeInt": 61824, "nameEn": "Boot Software Identification", "nameJa": "ブートソフトウェア識別情報", "description": "ECUのブートローダー(ブートソフトウェア)を識別する情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列またはBCD形式が多い。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: ブートソフトウェア識別情報の読み出し", "requestBytes": ["0x22", "0xF1", "0x80"], "requestExplanation": "DID 0xF180を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x80", "0x42", "0x4C", "0x30", "0x31"], "responseExplanation": "ASCII文字列「BL01」(ブートソフトウェアの簡易識別子の例)が返る。実際のOEM実装ではより長い識別子を使うこともあり、その場合はVIN(DID 0xF190)の例と同様にISO-TPマルチフレームになる。"}
+   ]}},
+  {"id": "did-f181", "category": "DID", "code": "0xF181", "codeInt": 61825, "nameEn": "Application Software Identification", "nameJa": "アプリケーションソフトウェア識別情報", "description": "ECUのアプリケーションソフトウェアを識別する情報(バージョン番号等)。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列が多い。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: アプリケーションソフトウェア識別情報の読み出し", "requestBytes": ["0x22", "0xF1", "0x81"], "requestExplanation": "DID 0xF181を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x81", "0x41", "0x50", "0x30", "0x31"], "responseExplanation": "ASCII文字列「AP01」(アプリケーションソフトウェアの簡易識別子の例)が返る。"}
+   ]}},
+  {"id": "did-f182", "category": "DID", "code": "0xF182", "codeInt": 61826, "nameEn": "Application Data Identification", "nameJa": "アプリケーションデータ識別情報", "description": "ECUのアプリケーションデータ(キャリブレーションデータ等)を識別する情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列が多い。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: アプリケーションデータ識別情報の読み出し", "requestBytes": ["0x22", "0xF1", "0x82"], "requestExplanation": "DID 0xF182を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x82", "0x41", "0x44", "0x30", "0x31"], "responseExplanation": "ASCII文字列「AD01」(キャリブレーションデータの簡易識別子の例)が返る。"}
+   ]}},
+  {"id": "did-f183", "category": "DID", "code": "0xF183", "codeInt": 61827, "nameEn": "Boot Software Fingerprint", "nameJa": "ブートソフトウェアフィンガープリント", "description": "ブートソフトウェアの書き込み履歴(日付・ツール識別子等)を記録した情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "書き込み日時・ツールID等の複合フォーマット。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: ブートソフトウェアフィンガープリントの読み出し", "requestBytes": ["0x22", "0xF1", "0x83"], "requestExplanation": "DID 0xF183を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x83", "0x24", "0x03", "0x15", "0x01"], "responseExplanation": "書き込み日付をBCDで表した0x24,0x03,0x15(2024年03月15日)と、書き込みツールID 0x01が返る例。実際の符号化はOEM/Tier1実装依存。", "byteAnnotations": [{"index": 3, "of": "response", "note": "0x24 = 年(BCDで24=2024年)"}, {"index": 4, "of": "response", "note": "0x03 = 月(BCDで03月)"}, {"index": 5, "of": "response", "note": "0x15 = 日(BCDで15日)"}, {"index": 6, "of": "response", "note": "0x01 = 書き込みツールID(例)"}]}
+   ]}},
+  {"id": "did-f184", "category": "DID", "code": "0xF184", "codeInt": 61828, "nameEn": "Application Software Fingerprint", "nameJa": "アプリケーションソフトウェアフィンガープリント", "description": "アプリケーションソフトウェアの書き込み履歴を記録した情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "書き込み日時・ツールID等の複合フォーマット。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: アプリケーションソフトウェアフィンガープリントの読み出し", "requestBytes": ["0x22", "0xF1", "0x84"], "requestExplanation": "DID 0xF184を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x84", "0x24", "0x03", "0x15", "0x02"], "responseExplanation": "書き込み日付(2024年03月15日)とツールID 0x02が返る例。0xF183(ブート)とは別のツールIDで区別している。"}
+   ]}},
+  {"id": "did-f185", "category": "DID", "code": "0xF185", "codeInt": 61829, "nameEn": "Application Data Fingerprint", "nameJa": "アプリケーションデータフィンガープリント", "description": "アプリケーションデータの書き込み履歴を記録した情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "書き込み日時・ツールID等の複合フォーマット。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: アプリケーションデータフィンガープリントの読み出し", "requestBytes": ["0x22", "0xF1", "0x85"], "requestExplanation": "DID 0xF185を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x85", "0x24", "0x03", "0x15", "0x03"], "responseExplanation": "書き込み日付(2024年03月15日)とツールID 0x03が返る例。"}
+   ]}},
+  {"id": "did-f186", "category": "DID", "code": "0xF186", "codeInt": 61830, "nameEn": "Active Diagnostic Session", "nameJa": "現在の診断セッション", "description": "現在アクティブな診断セッションのIDを返すDID。", "tags": ["診断状態"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": 1, "dataFormatNotes": "値はSID 0x10のdiagnosticSessionTypeと同じ符号(0x01=default等)。", "accessedBySids": ["0x22"], "examples": [{"title": "例: 拡張診断セッション中に読み出す", "requestBytes": ["0x22", "0xF1", "0x86"], "requestExplanation": "現在のセッション種別を確認する。", "responseBytes": ["0x62", "0xF1", "0x86", "0x03"], "responseExplanation": "0x03=extendedDiagnosticSessionであることを示す。"}]}},
+  {"id": "did-f187", "category": "DID", "code": "0xF187", "codeInt": 61831, "nameEn": "Manufacturer Spare Part Number", "nameJa": "メーカー補修部品番号", "description": "完成車メーカーが管理する補修部品番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: 補修部品番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x87"], "requestExplanation": "DID 0xF187を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x87", "0x39", "0x30", "0x31", "0x31"], "responseExplanation": "ASCII文字列「9011」(補修部品番号の簡易例)が返る。実際の部品番号は10桁以上になることも多く、その場合はISO-TPマルチフレームになる。"}
+   ]}},
+  {"id": "did-f188", "category": "DID", "code": "0xF188", "codeInt": 61832, "nameEn": "Manufacturer ECU Software Number", "nameJa": "メーカーECUソフトウェア番号", "description": "完成車メーカーが管理するECUソフトウェアの管理番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: メーカーECUソフトウェア番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x88"], "requestExplanation": "DID 0xF188を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x88", "0x53", "0x57", "0x30", "0x31"], "responseExplanation": "ASCII文字列「SW01」(ソフトウェア管理番号の簡易例)が返る。"}
+   ]}},
+  {"id": "did-f189", "category": "DID", "code": "0xF189", "codeInt": 61833, "nameEn": "Manufacturer ECU Software Version Number", "nameJa": "メーカーECUソフトウェアバージョン番号", "description": "完成車メーカーが管理するECUソフトウェアのバージョン番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: メーカーECUソフトウェアバージョン番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x89"], "requestExplanation": "DID 0xF189を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x89", "0x31", "0x2E", "0x30", "0x30"], "responseExplanation": "ASCII文字列「1.00」(バージョン番号の例)が返る。"}
+   ]}},
+  {"id": "did-f18a", "category": "DID", "code": "0xF18A", "codeInt": 61834, "nameEn": "System Supplier Identifier", "nameJa": "システムサプライヤー識別子", "description": "ECUを開発したサプライヤー(部品メーカー)を識別する情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: システムサプライヤー識別子の読み出し", "requestBytes": ["0x22", "0xF1", "0x8A"], "requestExplanation": "DID 0xF18Aを指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x8A", "0x53", "0x55", "0x50", "0x31"], "responseExplanation": "ASCII文字列「SUP1」(サプライヤー識別子の例)が返る。"}
+   ]}},
+  {"id": "did-f18b", "category": "DID", "code": "0xF18B", "codeInt": 61835, "nameEn": "ECU Manufacturing Date", "nameJa": "ECU製造日", "description": "ECUが製造された日付。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": 4, "dataFormatNotes": "年/月/日をBCDまたはバイナリで格納することが多い。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: ECU製造日の読み出し", "requestBytes": ["0x22", "0xF1", "0x8B"], "requestExplanation": "DID 0xF18Bを指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x8B", "0x24", "0x03", "0x15", "0x00"], "responseExplanation": "BCDで年=0x24(2024)、月=0x03、日=0x15、最後の1byteは予約(0x00)という例。2024年03月15日に製造されたことを示す。", "byteAnnotations": [{"index": 3, "of": "response", "note": "0x24 = 年(BCDで24=2024年)"}, {"index": 4, "of": "response", "note": "0x03 = 月"}, {"index": 5, "of": "response", "note": "0x15 = 日"}]}
+   ]}},
+  {"id": "did-f18c", "category": "DID", "code": "0xF18C", "codeInt": 61836, "nameEn": "ECU Serial Number", "nameJa": "ECUシリアル番号", "description": "個体ごとに割り振られるECUのシリアル番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列または数値。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: ECUシリアル番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x8C"], "requestExplanation": "DID 0xF18Cを指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x8C", "0x53", "0x4E", "0x30", "0x31"], "responseExplanation": "ASCII文字列「SN01」(シリアル番号の簡易例)が返る。"}
+   ]}},
+  {"id": "did-f18d", "category": "DID", "code": "0xF18D", "codeInt": 61837, "nameEn": "Supported Functional Units", "nameJa": "サポートする機能ユニット", "description": "ECUがサポートする機能ユニット(サブシステム)の一覧。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ビットマップ形式が多い。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: サポートする機能ユニットの読み出し", "requestBytes": ["0x22", "0xF1", "0x8D"], "requestExplanation": "DID 0xF18Dを指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x8D", "0x07"], "responseExplanation": "ビットマップ0x07(bit0〜bit2が1)が返る例。各bitが対応する機能ユニットのサポート有無を示す(ビット割り当てはOEM実装依存)。"}
+   ]}},
+  {"id": "did-f18e", "category": "DID", "code": "0xF18E", "codeInt": 61838, "nameEn": "Manufacturer Kit Assembly Part Number", "nameJa": "メーカーキット組立部品番号", "description": "完成車メーカーが管理する組立キットの部品番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: キット組立部品番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x8E"], "requestExplanation": "DID 0xF18Eを指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x8E", "0x4B", "0x49", "0x54", "0x31"], "responseExplanation": "ASCII文字列「KIT1」(組立キット部品番号の簡易例)が返る。"}
+   ]}},
+  {"id": "did-f190", "category": "DID", "code": "0xF190", "codeInt": 61840, "nameEn": "Vehicle Identification Number (VIN)", "nameJa": "車両識別番号(VIN)", "description": "車両を一意に識別するVIN(ISO 3779準拠の17桁)を格納するDID。最も照会頻度が高いDIDの一つ。", "tags": ["識別情報", "頻出"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": 17, "dataFormatNotes": "ASCII 17文字固定長(ISO 3779準拠)。", "accessedBySids": ["0x22", "0x2E"], "examples": [
+     {
+       "title": "例: VIN(17byte)の読み出し(レスポンス側がISO-TPマルチフレームになる例)",
+       "requestBytes": ["0x22", "0xF1", "0x90"],
+       "requestExplanation": "DID 0xF190を指定してVINを読み出す。要求は3byteなのでSingle Frame 1個で完結する。",
+       "responseBytes": ["0x62", "0xF1", "0x90", "0x57", "0x56", "0x57", "0x5A", "0x5A", "0x5A", "0x31", "0x4B", "0x5A", "0x37", "0x57", "0x30", "0x30", "0x30", "0x30", "0x30", "0x31"],
+       "responseExplanation": "DID 0xF190のエコーに続き、17byteのASCII VIN「WVWZZZ1KZ7W000001」が返る。UDSメッセージは3+17=20byteとなり7byteを超えるため、CAN上ではISO-TPのFirst Frame+Flow Control+Consecutive Frameに分割される。下の「CAN上の実際のフレーム」を参照。",
+       "byteAnnotations": [
+         {"index": 3, "of": "response", "note": "0x57 = 'W'(VIN先頭文字, ASCII)"},
+         {"index": 19, "of": "response", "note": "0x31 = '1'(VIN末尾文字, ASCII)"}
+       ],
+       "canFrames": [
+         {
+           "label": "① ECU→テスタ: First Frame(FF, 全長20byte=0x014)",
+           "bytes": ["0x10", "0x14", "0x62", "0xF1", "0x90", "0x57", "0x56", "0x57"],
+           "annotations": [
+             {"index": 0, "note": "0x10 = FF PCI上位(長さ12bitの上位4bit=0)"},
+             {"index": 1, "note": "0x14 = 長さ下位8bit(20byte)"}
+           ]
+         },
+         {
+           "label": "② テスタ→ECU: Flow Control(FC, Continue To Send)",
+           "bytes": ["0x30", "0x00", "0x00"],
+           "annotations": [{"index": 0, "note": "0x30 = FC PCI(0x3)+FS=0(CTS)"}]
+         },
+         {
+           "label": "③ ECU→テスタ: Consecutive Frame #1(CF, SN=1)",
+           "bytes": ["0x21", "0x5A", "0x5A", "0x5A", "0x31", "0x4B", "0x5A", "0x37"],
+           "annotations": [{"index": 0, "note": "0x21 = CF PCI(0x2)+SN=1"}]
+         },
+         {
+           "label": "④ ECU→テスタ: Consecutive Frame #2(CF, SN=2、残り7byte)",
+           "bytes": ["0x22", "0x57", "0x30", "0x30", "0x30", "0x30", "0x30", "0x31"],
+           "annotations": [{"index": 0, "note": "0x22 = CF PCI(0x2)+SN=2"}]
+         }
+       ]
+     }
+   ]}},
+  {"id": "did-f192", "category": "DID", "code": "0xF192", "codeInt": 61842, "nameEn": "System Supplier ECU Hardware Number", "nameJa": "システムサプライヤーECUハードウェア番号", "description": "サプライヤーが管理するECUハードウェアの管理番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: システムサプライヤーECUハードウェア番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x92"], "requestExplanation": "DID 0xF192を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x92", "0x48", "0x57", "0x30", "0x31"], "responseExplanation": "ASCII文字列「HW01」(ハードウェア管理番号の簡易例)が返る。"}
+   ]}},
+  {"id": "did-f193", "category": "DID", "code": "0xF193", "codeInt": 61843, "nameEn": "System Supplier ECU Hardware Version Number", "nameJa": "システムサプライヤーECUハードウェアバージョン番号", "description": "サプライヤーが管理するECUハードウェアのバージョン番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: システムサプライヤーECUハードウェアバージョン番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x93"], "requestExplanation": "DID 0xF193を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x93", "0x31", "0x2E", "0x31", "0x30"], "responseExplanation": "ASCII文字列「1.10」(ハードウェアバージョンの例)が返る。"}
+   ]}},
+  {"id": "did-f194", "category": "DID", "code": "0xF194", "codeInt": 61844, "nameEn": "System Supplier ECU Software Number", "nameJa": "システムサプライヤーECUソフトウェア番号", "description": "サプライヤーが管理するECUソフトウェアの管理番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: システムサプライヤーECUソフトウェア番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x94"], "requestExplanation": "DID 0xF194を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x94", "0x53", "0x53", "0x57", "0x31"], "responseExplanation": "ASCII文字列「SSW1」(サプライヤー側ソフトウェア管理番号の簡易例)が返る。"}
+   ]}},
+  {"id": "did-f195", "category": "DID", "code": "0xF195", "codeInt": 61845, "nameEn": "System Supplier ECU Software Version Number", "nameJa": "システムサプライヤーECUソフトウェアバージョン番号", "description": "サプライヤーが管理するECUソフトウェアのバージョン番号。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: システムサプライヤーECUソフトウェアバージョン番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x95"], "requestExplanation": "DID 0xF195を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x95", "0x32", "0x2E", "0x30", "0x30"], "responseExplanation": "ASCII文字列「2.00」(ソフトウェアバージョンの例)が返る。"}
+   ]}},
+  {"id": "did-f196", "category": "DID", "code": "0xF196", "codeInt": 61846, "nameEn": "Exhaust Regulation / Type Approval Number", "nameJa": "排ガス規制/型式認証番号", "description": "適用される排ガス規制および型式認証番号を示す情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: 排ガス規制/型式認証番号の読み出し", "requestBytes": ["0x22", "0xF1", "0x96"], "requestExplanation": "DID 0xF196を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x96", "0x54", "0x41", "0x30", "0x31"], "responseExplanation": "ASCII文字列「TA01」(型式認証番号の簡易例、実際の国別コードはOEM/規制依存)が返る。"}
+   ]}},
+  {"id": "did-f197", "category": "DID", "code": "0xF197", "codeInt": 61847, "nameEn": "System Name / Engine Type", "nameJa": "システム名/エンジンタイプ", "description": "対象システム名またはエンジンタイプを示す情報。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: システム名/エンジンタイプの読み出し", "requestBytes": ["0x22", "0xF1", "0x97"], "requestExplanation": "DID 0xF197を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x97", "0x45", "0x4E", "0x47", "0x31"], "responseExplanation": "ASCII文字列「ENG1」(エンジンタイプの簡易例)が返る。"}
+   ]}},
+  {"id": "did-f198", "category": "DID", "code": "0xF198", "codeInt": 61848, "nameEn": "Repair Shop Code / Tester Serial Number", "nameJa": "修理工場コード/テスタシリアル番号", "description": "リプログラミング等を実施した修理工場コード、またはテスタのシリアル番号を記録するDID。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。書き込み可能な実装が多い。", "accessedBySids": ["0x22", "0x2E"], "examples": [
+     {"title": "例: 修理工場コードの読み出しと書き込み", "requestBytes": ["0x22", "0xF1", "0x98"], "requestExplanation": "DID 0xF198を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x98", "0x52", "0x53", "0x30", "0x31"], "responseExplanation": "ASCII文字列「RS01」(修理工場コードの簡易例)が返る。このDIDは書き込みも可能で、リプログラミング作業時にSID 0x2E(Write Data By Identifier)で `2E F1 98 52 53 30 32`(新コード「RS02」)のように更新する実装が多い。"}
+   ]}},
+  {"id": "did-f199", "category": "DID", "code": "0xF199", "codeInt": 61849, "nameEn": "Programming Date", "nameJa": "プログラミング日", "description": "ECUが最後にリプログラミングされた日付を記録するDID。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": 4, "dataFormatNotes": "年/月/日をBCDまたはバイナリで格納。リプログラミング手順の最後にWrite Data By Identifierで更新する実装が多い。", "accessedBySids": ["0x22", "0x2E"], "examples": [
+     {"title": "例: プログラミング日の読み出し", "requestBytes": ["0x22", "0xF1", "0x99"], "requestExplanation": "DID 0xF199を指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x99", "0x24", "0x06", "0x20", "0x00"], "responseExplanation": "BCDで2024年06月20日を示す0x24,0x06,0x20と予約byte 0x00が返る例。リプログラミング完了直後にSID 0x2Eで今日の日付に更新するのが一般的な使い方。"}
+   ]}},
+  {"id": "did-f19d", "category": "DID", "code": "0xF19D", "codeInt": 61853, "nameEn": "ECU Installation Date", "nameJa": "ECU取付日", "description": "ECUが車両に取り付けられた日付を記録するDID。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": 4, "dataFormatNotes": "年/月/日をBCDまたはバイナリで格納。", "accessedBySids": ["0x22", "0x2E"], "examples": [
+     {"title": "例: ECU取付日の読み出し", "requestBytes": ["0x22", "0xF1", "0x9D"], "requestExplanation": "DID 0xF19Dを指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x9D", "0x24", "0x07", "0x01", "0x00"], "responseExplanation": "BCDで2024年07月01日を示す0x24,0x07,0x01と予約byte 0x00が返る例。"}
+   ]}},
+  {"id": "did-f19e", "category": "DID", "code": "0xF19E", "codeInt": 61854, "nameEn": "ODX File", "nameJa": "ODXファイル", "description": "ECUに対応するODX(診断記述データ)ファイルの識別情報(ファイル名/バージョン等)。", "tags": ["識別情報"], "source": "ISO 14229-1", "isUserDefined": false, "createdAt": "2026-06-26T00:00:00Z", "updatedAt": "2026-06-26T00:00:00Z",
+   "details": {"dataLengthBytes": "可変(OEM依存)", "dataFormatNotes": "ASCII文字列。", "accessedBySids": ["0x22"], "examples": [
+     {"title": "例: ODXファイル識別情報の読み出し", "requestBytes": ["0x22", "0xF1", "0x9E"], "requestExplanation": "DID 0xF19Eを指定して読み出す。", "responseBytes": ["0x62", "0xF1", "0x9E", "0x4F", "0x44", "0x58", "0x31"], "responseExplanation": "ASCII文字列「ODX1」(対応するODXファイルの識別子の簡易例)が返る。"}
+   ]}}
+]

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UDS Knowledge Base — ISO 14229 診断通信ナレッジ</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <div class="app-header__brand">UDS Knowledge Base<small>ISO 14229 / CAN・CAN FD・LIN・CXPI・Ethernet</small></div>
+      <div class="app-header__search search-box">
+        <span class="search-box__icon">🔍</span>
+        <input type="text" id="search-input" placeholder="コード・名称・説明で検索 (例: 22, VIN, セキュリティ)" autocomplete="off">
+        <span class="search-box__hint">/</span>
+      </div>
+      <div class="app-header__actions">
+        <span class="app-header__mode-badge" id="mode-badge"></span>
+        <button class="btn btn--icon" id="theme-toggle" title="テーマ切替">🌙</button>
+        <button class="btn" id="export-btn">Export JSON</button>
+        <button class="btn" id="import-btn">Import JSON</button>
+      </div>
+    </header>
+    <main class="app-main">
+      <aside class="app-sidebar" id="sidebar"></aside>
+      <section class="app-resultlist" id="result-list"></section>
+      <section class="app-detail" id="detail-panel"></section>
+    </main>
+  </div>
+
+  <input type="file" id="import-input" accept="application/json" hidden>
+
+  <!--
+    すべて type="module" を使わない古典的な<script>として読み込む。
+    Chromeはfile://スキームでのESモジュール読み込みをCORSでブロックするため、
+    index.htmlを直接ダブルクリックで開くモードを成立させるにはこの方式が必須。
+    data-bundle.js が真っ先に window.UDS_KB をセットし、以降のモジュールが
+    window.UDS.* という単一名前空間に積み上がっていく。
+  -->
+  <script src="assets/js/data-bundle.js"></script>
+  <script src="assets/js/render-common.js"></script>
+  <script src="assets/js/category-overview.js"></script>
+  <script src="assets/js/data-loader.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/search-index.js"></script>
+  <script src="assets/js/frame-decoder.js"></script>
+  <script src="assets/js/log-analyzer.js"></script>
+  <script src="assets/js/render-sid.js"></script>
+  <script src="assets/js/render-nrc.js"></script>
+  <script src="assets/js/render-generic.js"></script>
+  <script src="assets/js/render-diagrams.js"></script>
+  <script src="assets/js/render-protocol.js"></script>
+  <script src="assets/js/admin-forms.js"></script>
+  <script src="assets/js/router.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

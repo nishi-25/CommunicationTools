@@ -1,0 +1,587 @@
+{
+  "protocols": [
+    {
+      "id": "protocol-can",
+      "category": "PROTOCOL",
+      "code": "CAN",
+      "codeInt": 0,
+      "nameEn": "CAN (Controller Area Network)",
+      "nameJa": "CAN(コントローラエリアネットワーク)",
+      "description": "車載通信の標準として最も広く使われているマルチドロップ型シリアル通信。パワートレイン/ボディ系の制御通信として現在も主流。",
+      "tags": [
+        "車載通信",
+        "頻出"
+      ],
+      "source": "ISO 11898",
+      "isUserDefined": false,
+      "createdAt": "2026-06-26T00:00:00Z",
+      "updatedAt": "2026-06-27T00:00:00Z",
+      "details": {
+        "frameStructure": [
+          {
+            "byteRange": "SOF",
+            "fieldName": "Start of Frame",
+            "description": "フレーム開始を示す1bitのドミナントビット。",
+            "exampleValue": "1bit"
+          },
+          {
+            "byteRange": "Arbitration ID",
+            "fieldName": "識別子(11bit標準/29bit拡張)",
+            "description": "メッセージの優先度とID。値が小さいほど優先度が高い。",
+            "exampleValue": "11bit または 29bit"
+          },
+          {
+            "byteRange": "Control",
+            "fieldName": "Control Field (DLC含む)",
+            "description": "データ長(DLC, 0-8byte)等を含む制御フィールド。",
+            "exampleValue": "DLC=8"
+          },
+          {
+            "byteRange": "Data",
+            "fieldName": "Data Field",
+            "description": "実データ本体。最大8byte。",
+            "exampleValue": "0-8byte"
+          },
+          {
+            "byteRange": "CRC",
+            "fieldName": "CRC Field",
+            "description": "誤り検出用の巡回冗長検査。",
+            "exampleValue": "15bit"
+          },
+          {
+            "byteRange": "ACK",
+            "fieldName": "ACK Slot",
+            "description": "正常受信した他ノードが応答するスロット。",
+            "exampleValue": "1bit"
+          },
+          {
+            "byteRange": "EOF",
+            "fieldName": "End of Frame",
+            "description": "フレーム終了を示す7bitのリセッシブビット列。",
+            "exampleValue": "7bit"
+          }
+        ],
+        "addressing": "識別子(Arbitration ID)ベースのブロードキャスト型。送信先アドレスという概念はなく、全ノードが全フレームを受信しIDでフィルタする。",
+        "maxPayloadBytes": 8,
+        "typicalBitrates": [
+          "125 kbps",
+          "250 kbps",
+          "500 kbps",
+          "1 Mbps"
+        ],
+        "physicalLayerNotes": "CAN_H/CAN_Lの差動2線式。両端に120Ω終端抵抗を配置するのが一般的。ノイズ耐性が高く車載環境に適する。",
+        "typicalUseCases": [
+          "パワートレイン制御",
+          "ボディ系制御",
+          "診断通信(UDS on CAN)"
+        ],
+        "busAccessMethod": "CSMA/CR(Carrier Sense Multiple Access with Collision Resolution)。バスがアイドルになれば各ノードは自由に送信を開始できるが、複数ノードが同時に送信すると識別子のビット値で調停(アービトレーション)する。0(dominant)を送るノードが1(recessive)を送るノードに優先し、負けたノードは即座に送信を中断して受信に切り替える非破壊的ビットワイズアービトレーション。識別子が小さいほど優先度が高い。",
+        "errorHandling": "5種類のエラー検出機構(ビットモニタリング、ビットスタッフィングチェック、CRCチェック、フォームチェック、ACKチェック)を持つ。エラー検出時は即座にエラーフレームを送信して全ノードに通知する。送信/受信エラーカウンタ(TEC/REC)によるフォールトコンファインメントがあり、エラーが多発するノードは Error Active → Error Passive → Bus Off の順に段階的に自己隔離される。",
+        "networkManagement": "CAN自体には標準化されたNM(ネットワークマネジメント)フレーム形式は規定されていない。スリープ/ウェイクアップの制御はAUTOSAR NMやOSEK NMなど上位仕様・OEM実装に委ねられている。",
+        "topics": [
+          {
+            "title": "ビットタイミングとサンプルポイント",
+            "body": "1bit時間はSync Segment・Propagation Segment・Phase Segment 1・Phase Segment 2の4区間に分割される。各ノードはエッジ検出のたびに再同期(resynchronization)してクロックのずれを補正し、Phase Segment 1とPhase Segment 2の境界(サンプルポイント、通常bit時間の75〜90%付近)でビット値を確定する。サンプルポイントの設定はバス長・伝搬遅延の影響を受けるため、ネットワーク設計上重要なパラメータになる。"
+          },
+          {
+            "title": "終端抵抗",
+            "body": "ISO 11898-2(High Speed CAN)はバスの両端それぞれに120Ωの終端抵抗を配置するのが標準(全体としては並列で約60Ω)。終端が無い、または値が不適切だと信号反射により波形が乱れ通信エラーが増加する。スター配線等で特性インピーダンスが乱れやすい構成では、コモンモードノイズ対策として120Ωを2つの60Ω抵抗に分割し、中点をコンデンサでGNDに接続する「スプリット終端」も使われる。"
+          },
+          {
+            "title": "フレーム種別",
+            "body": "データフレーム(通常のデータ送信)、リモートフレーム(RTRビットを立てて他ノードにデータ送信を要求。現在はほぼ使われない)、エラーフレーム、オーバーロードフレームの4種類がある。"
+          },
+          {
+            "title": "ビットスタッフィング",
+            "body": "NRZ符号化のため、同じ極性(0または1)が5bit連続すると、その直後に逆極性の1bitを強制的に挿入してクロック同期を保つ。受信側はこのスタッフビットを除去して元のデータを復元する。"
+          },
+          {
+            "title": "識別子フォーマット",
+            "body": "標準フォーマット(11bit, CAN 2.0A)と拡張フォーマット(29bit, CAN 2.0B)があり、同一バス上に混在できる。29bit識別子はBase ID(11bit)+ Extended ID(18bit)という構成になっている。"
+          },
+          {
+            "title": "通信レート(ビットレート)の考え方",
+            "body": "代表的な速度は125k/250k/500k/1Mbpsで、速度が高いほどバス長の上限が短くなる(伝搬遅延の影響でアービトレーションが成立する最大距離が縮むため)。一般に、ボディ系の比較的低速なネットワークには125k〜250kbps、パワートレイン・ゲートウェイ間など応答性が要求される系には500kbps〜1Mbpsが使われる。同一バス上の全ノードは同じビットレートで動作する必要がある。"
+          },
+          {
+            "title": "ビット伝送順序・バイトオーダー(エンディアン)",
+            "body": "CANは調停ID・データフィールドを含め、すべてのフィールドをMSBファースト(上位ビットから)で伝送する。これはCANの物理層・データリンク層の仕様で固定されている。一方、データフィールド内に格納する複数byteの値(例えばUDSのDID値やP2Server_max等)をどちらのバイト順で並べるかはCAN自体が規定するものではなく、上位のアプリケーション層(UDS/ISO 14229)が決める。UDSでは複数byteの数値はビッグエンディアン(最上位byteを先頭に置く)で表現するのが一般的な慣習であり、本アプリの実行例(例: SID 0x10応答のP2Server_max 0x00,0x32)もこの順序で記載している。"
+          }
+        ],
+        "topologyDiagram": "bus-terminated",
+        "showBitTimingDiagram": true
+      }
+    },
+    {
+      "id": "protocol-canfd",
+      "category": "PROTOCOL",
+      "code": "CANFD",
+      "codeInt": 1,
+      "nameEn": "CAN FD (CAN with Flexible Data-Rate)",
+      "nameJa": "CAN FD",
+      "description": "classic CANの上位互換規格。データフェーズの高速化と1フレームあたりのデータ量拡大により、ソフトウェア大容量化に対応する。",
+      "tags": [
+        "車載通信"
+      ],
+      "source": "ISO 11898-1",
+      "isUserDefined": false,
+      "createdAt": "2026-06-26T00:00:00Z",
+      "updatedAt": "2026-06-27T00:00:00Z",
+      "details": {
+        "frameStructure": [
+          {
+            "byteRange": "SOF/Arbitration ID",
+            "fieldName": "Start of Frame + 識別子",
+            "description": "classic CANと同様の調停フェーズ(この区間は通常速度)。",
+            "exampleValue": "11bit/29bit"
+          },
+          {
+            "byteRange": "FDF",
+            "fieldName": "FD Format Indicator",
+            "description": "CAN FDフレームであることを示すビット(classic CANとの識別)。",
+            "exampleValue": "1bit"
+          },
+          {
+            "byteRange": "BRS",
+            "fieldName": "Bit Rate Switch",
+            "description": "データフェーズで高速ビットレートに切り替えるかを示すビット。",
+            "exampleValue": "1bit"
+          },
+          {
+            "byteRange": "ESI",
+            "fieldName": "Error State Indicator",
+            "description": "送信ノード自身がError ActiveかError Passiveかを通知するビット。",
+            "exampleValue": "1bit"
+          },
+          {
+            "byteRange": "DLC",
+            "fieldName": "Data Length Code",
+            "description": "0-8byteに加え、12/16/20/24/32/48/64byteを表現できる拡張DLC。",
+            "exampleValue": "DLC=64byte"
+          },
+          {
+            "byteRange": "Data",
+            "fieldName": "Data Field",
+            "description": "実データ本体。最大64byte。",
+            "exampleValue": "0-64byte"
+          },
+          {
+            "byteRange": "CRC",
+            "fieldName": "CRC Field",
+            "description": "classic CANより強化されたCRC(データ長に応じて17bitまたは21bit)。",
+            "exampleValue": "17/21bit"
+          }
+        ],
+        "addressing": "classic CANと同じ識別子ベースのブロードキャスト型。",
+        "maxPayloadBytes": 64,
+        "typicalBitrates": [
+          "調停フェーズ: 500 kbps〜1 Mbps",
+          "データフェーズ: 2 Mbps〜8 Mbps"
+        ],
+        "physicalLayerNotes": "classic CANと同じ差動2線式だが、高速データフェーズに対応したトランシーバが必要。配線設計(反射対策等)もより厳密になる。",
+        "typicalUseCases": [
+          "ゲートウェイ間の大容量通信",
+          "ADASセンサフュージョン",
+          "大規模ソフトウェアのOTA/リプログラミング"
+        ],
+        "busAccessMethod": "調停フェーズ(アービトレーションフェーズ)はclassic CANと全く同じ方式(標準速度でのビットワイズアービトレーション)。BRS(Bit Rate Switch)ビットが立っている場合のみ、続くデータフェーズ(CRC含む)を高速なビットレートに切り替える。",
+        "errorHandling": "classic CANの仕組みに加え、データフェーズの高速化に対応するためCRCを17bit(データ長16byte以下)/21bit(17byte以上)に強化。さらにStuff Bit Counter(SBC, スタッフビット数のカウントとパリティ)を追加し、高速フェーズでのビットスタッフィングエラーの検出漏れを防止している。",
+        "networkManagement": "classic CANと同様、CAN FD自体はNMフレームを規定していない。上位仕様(AUTOSAR NM等)に依存する。",
+        "topics": [
+          {
+            "title": "ISO CAN FD と Non-ISO(Bosch) CAN FD",
+            "body": "2012年にBoschが最初に発表したCAN FD(non-ISO)と、2015年にISO 11898-1として標準化されたISO CAN FDではCRCの計算方法が異なり、相互に互換性がない。混在環境では両方に対応したトランシーバ/コントローラの選定か、明示的な切り替え設定が必要になる。"
+          },
+          {
+            "title": "BRS(Bit Rate Switch)ビット",
+            "body": "アービトレーションフェーズは常に標準速度で行い、BRS=1のときだけデータフェーズ(とCRCデリミタ以降)を高速ビットレートに切り替える。BRS=0の場合は全フェーズが標準速度のまま(64byteのデータ長拡張のみ使う運用も可能)。"
+          },
+          {
+            "title": "拡張DLC(Data Length Code)",
+            "body": "classic CANの0-8byteに加え、12/16/20/24/32/48/64byteという非線形なステップでデータ長を表現する4bitのDLCコードを使う。"
+          },
+          {
+            "title": "通信レート(ビットレート)の考え方",
+            "body": "調停フェーズは既存CANと同じ500kbps〜1Mbps程度に留めることが多く、データフェーズのみBRSビットで2Mbps〜8Mbpsに高速化する。調停フェーズを既存CANと同じ速度にすることで、classic CANノードとCAN FDノードが同一バス上に混在しやすくなる(classic CANノードはFDF=1のフレームを単に無視/エラー扱いするため、完全な相互運用には注意が必要)。"
+          },
+          {
+            "title": "ビット伝送順序・バイトオーダー(エンディアン)",
+            "body": "classic CANと同様、すべてのフィールドをMSBファースト(上位ビットから)で伝送する。データフィールド内の複数byte値のバイト順(エンディアン)はCAN FD自体ではなく上位のアプリケーション層(UDS等)が決める点もclassic CANと同じ。"
+          }
+        ],
+        "topologyDiagram": "bus-terminated",
+        "showBitTimingDiagram": true
+      }
+    },
+    {
+      "id": "protocol-lin",
+      "category": "PROTOCOL",
+      "code": "LIN",
+      "codeInt": 2,
+      "nameEn": "LIN (Local Interconnect Network)",
+      "nameJa": "LIN(ローカルインターコネクトネットワーク)",
+      "description": "CANより低コストなシングルマスタ方式のサブネットワーク。ウィンドウ、ミラー、シート等の比較的低速なボディ系デバイス向け。",
+      "tags": [
+        "車載通信"
+      ],
+      "source": "ISO 17987 / LIN Specification",
+      "isUserDefined": false,
+      "createdAt": "2026-06-26T00:00:00Z",
+      "updatedAt": "2026-06-27T00:00:00Z",
+      "details": {
+        "frameStructure": [
+          {
+            "byteRange": "Break",
+            "fieldName": "Break Field",
+            "description": "フレーム開始を示す13bit以上のローレベル区間。",
+            "exampleValue": "13bit以上"
+          },
+          {
+            "byteRange": "Sync",
+            "fieldName": "Sync Field",
+            "description": "スレーブがボーレートを同期するための固定パターン(0x55)。",
+            "exampleValue": "0x55"
+          },
+          {
+            "byteRange": "PID",
+            "fieldName": "Protected Identifier",
+            "description": "フレームID(6bit)+パリティ(2bit)。",
+            "exampleValue": "1byte"
+          },
+          {
+            "byteRange": "Data",
+            "fieldName": "Data Field",
+            "description": "実データ本体。最大8byte。",
+            "exampleValue": "0-8byte"
+          },
+          {
+            "byteRange": "Checksum",
+            "fieldName": "Checksum",
+            "description": "誤り検出用のチェックサム(Classic/Enhancedの2種類)。",
+            "exampleValue": "1byte"
+          }
+        ],
+        "addressing": "シングルマスタ・マルチスレーブ方式。マスタがPIDで各スレーブに発話権を与え、スレーブはPIDに応じてデータを送信/受信する。",
+        "maxPayloadBytes": 8,
+        "typicalBitrates": [
+          "1 kbps〜20 kbps(代表値: 19.2 kbps)"
+        ],
+        "physicalLayerNotes": "単線(シングルワイヤ)方式で、CANより配線・トランシーバコストが低い。通信速度・耐ノイズ性はCANより低い。",
+        "typicalUseCases": [
+          "パワーウィンドウ",
+          "ドアミラー",
+          "シート位置調整",
+          "エアコン送風口アクチュエータ等の低速ボディ系"
+        ],
+        "busAccessMethod": "シングルマスタ・マルチスレーブ方式。マスタノードがスケジュールテーブルに従って一方的にフレームヘッダ(Break+Sync+PID)を送信し、PIDに対応するスレーブ(または複数スレーブ)がレスポンス(データ+チェックサム)を返す。スレーブ同士が自発的にバスを占有することはなく、衝突は基本的に発生しない。",
+        "errorHandling": "Classic Checksum(データバイトのみの8bit和の補数)とEnhanced Checksum(PIDも含めて計算、LIN 2.x以降で推奨)の2種類でデータ誤りを検出する。PIDの上位2bitはパリティビットで、フレームID自体の誤りも検出できる。",
+        "networkManagement": "LIN NM(Network Management)はスリープ/ウェイクアップの手順を規定する。マスタは診断フレーム(フレームID 0x3C, NAD=0x7F)でGo-to-Sleepコマンドをブロードキャストし、全スレーブをスリープ状態にする。任意のノード(マスタ・スレーブいずれも)はバスを一定時間(250µs〜5ms程度)ドミナントに保つウェイクアップ信号を送ることで、ネットワーク全体を復帰させられる。",
+        "topics": [
+          {
+            "title": "スケジュールテーブル",
+            "body": "マスタはどのフレームをどの順序・周期で送信するかを定義した「スケジュールテーブル」に従って動作する。通常運転用・診断用など複数のスケジュールテーブルを切り替えて使う実装もある。"
+          },
+          {
+            "title": "フレーム種別",
+            "body": "Unconditional Frame(通常の固定データ)、Event-Triggered Frame(複数スレーブが同じフレームIDに対し条件付きで応答し、データ先頭バイトで衝突を検知して個別フレームへ切り替える)、Sporadic Frame(イベント発生時のみマスタが送信する不定期フレーム)、Diagnostic Frame(Master Request 0x3C / Slave Response 0x3D)の4種類がある。"
+          },
+          {
+            "title": "PID(Protected Identifier)",
+            "body": "フレームID(6bit, 0〜63)と、その上位ビットから計算されるパリティの組み合わせで1byteを構成する。ID 0〜59は通常フレーム、60〜61は診断フレーム、62〜63は予約。UDSのDIDとは別の概念なので注意。"
+          },
+          {
+            "title": "LDF(LIN Description File)",
+            "body": "ネットワーク全体の構成(マスタ/スレーブ、スケジュールテーブル、信号定義等)を記述するテキストベースの定義ファイル形式。LINネットワーク開発における標準的な設計データとして使われる。"
+          },
+          {
+            "title": "通信レート(ビットレート)の考え方",
+            "body": "1k〜20kbps(代表値19.2kbps)と低速で、ネットワーク設計時に固定する(CAN FDのような動的切り替えはない)。低速にすることでトランシーバ・配線コストとEMI(電磁ノイズ)を抑えられるため、応答性が重要でない低速ボディ系デバイスに適する。"
+          },
+          {
+            "title": "ビット伝送順序・バイトオーダー(エンディアン)",
+            "body": "LINはUART(調歩同期式シリアル)方式で1byteを伝送するため、各byte内はLSBファースト(下位ビットから)で送られる。これはCANのMSBファーストと異なる点に注意。複数byteにわたる信号のバイト順(エンディアン)はLDFの信号定義で指定し、既定はリトルエンディアンだが、ビッグエンディアンを指定することも可能。"
+          }
+        ],
+        "topologyDiagram": "master-slave",
+        "showBitTimingDiagram": false
+      }
+    },
+    {
+      "id": "protocol-cxpi",
+      "category": "PROTOCOL",
+      "code": "CXPI",
+      "codeInt": 3,
+      "nameEn": "CXPI (Clock Extension Peripheral Interface)",
+      "nameJa": "CXPI(クロック拡張ペリフェラルインターフェース)",
+      "description": "日本国内OEM主導で標準化された低コストサブネットワーク規格。LINと同様の用途を持つが、クロック拡張による高い同期精度が特徴。",
+      "tags": [
+        "車載通信"
+      ],
+      "source": "JASO D 015 / ISO 20794",
+      "isUserDefined": false,
+      "createdAt": "2026-06-26T00:00:00Z",
+      "updatedAt": "2026-06-27T00:00:00Z",
+      "details": {
+        "frameStructure": [
+          {
+            "byteRange": "Pulse Field",
+            "fieldName": "Pulse Field (PUF)",
+            "description": "クロック拡張のための同期パルス。スレーブ側の発振器精度要求を緩和する特徴的な要素。",
+            "exampleValue": "可変"
+          },
+          {
+            "byteRange": "Header",
+            "fieldName": "Header (Type + Address)",
+            "description": "フレーム種別とアドレス情報。",
+            "exampleValue": "1-2byte"
+          },
+          {
+            "byteRange": "Data",
+            "fieldName": "Data Field",
+            "description": "実データ本体。",
+            "exampleValue": "0-8byte程度"
+          },
+          {
+            "byteRange": "CRC",
+            "fieldName": "CRC",
+            "description": "誤り検出用のCRC。",
+            "exampleValue": "1byte"
+          }
+        ],
+        "addressing": "マスタ・スレーブ方式で、応答スロット(レスポンスタイムスロット)を用いてスレーブが応答する。LINに近い設計だが同期方式が異なる。",
+        "maxPayloadBytes": 8,
+        "typicalBitrates": [
+          "約 96 kbps〜166.6 kbps(代表値)"
+        ],
+        "physicalLayerNotes": "単線方式。LINよりも高い同期精度を低コストな水晶発振子なしのスレーブでも実現できるよう設計されている。",
+        "typicalUseCases": [
+          "国内OEM車両の低コストセンサ/アクチュエータネットワーク(LIN代替用途)"
+        ],
+        "busAccessMethod": "LINと同様のマスタ・スレーブ方式だが、応答タイムスロット(レスポンスタイムスロット)を用いることで、複数のスレーブが同一フレームに対して条件に応じて応答できる仕組みを持つ。主導権をマスタが持つ点はLINと同じ。",
+        "errorHandling": "CRCによるフレーム単位の誤り検出を行う。多項式や計算手順はLINのチェックサムとは異なる独自仕様。",
+        "networkManagement": "LINと同様にスリープ/ウェイクアップによるネットワークマネジメント機能を持つ。PUF(Pulse Field)による同期拡張で、安価で精度の低い発振子を使うスレーブでも正確なタイミングを保てるよう設計されている。",
+        "topics": [
+          {
+            "title": "PUF(Pulse Field)とクロック拡張",
+            "body": "CXPIの名前の由来になっている機構。マスタが送信するパルスの幅を使ってスレーブ側のボーレートを補正させることで、水晶発振子のような高精度なクロック源を持たない安価なスレーブでも正確な通信タイミングを実現する。"
+          },
+          {
+            "title": "LINとの関係",
+            "body": "CXPIは国内OEM(JASO/ISO)主導で標準化された規格で、LINと同じ用途(低コストのセンサ/アクチュエータ系サブネットワーク)を置き換える、または共存することを想定して設計されている。物理層は単線でLINと共通点が多い。"
+          },
+          {
+            "title": "フレーム種別",
+            "body": "LINと同様に通常のデータフレームに加え、複数スレーブが応答しうるイベント応答フレームを持つ。応答タイムスロットの仕組みにより、LINのEvent-Triggered Frameより衝突解決の自由度が高いとされる。"
+          },
+          {
+            "title": "通信レート(ビットレート)の考え方",
+            "body": "約96k〜166.6kbpsとLINより高めの代表値を持つ。PUFによるクロック拡張のおかげで、安価な発振子のスレーブでもこの速度域を安定して扱える設計になっている。LINと同様、ネットワーク設計時に固定する。"
+          },
+          {
+            "title": "ビット伝送順序・バイトオーダー(エンディアン)",
+            "body": "LINと同様にUART方式に近い物理層を採用しており、byte内はLSBファースト(下位ビットから)が基本となる。複数byte信号のバイト順(エンディアン)は信号定義側で決める設計思想もLINに準じる。"
+          }
+        ],
+        "topologyDiagram": "master-slave",
+        "showBitTimingDiagram": false
+      }
+    },
+    {
+      "id": "protocol-ethernet",
+      "category": "PROTOCOL",
+      "code": "ETHERNET",
+      "codeInt": 4,
+      "nameEn": "Automotive Ethernet",
+      "nameJa": "車載イーサネット",
+      "description": "100BASE-T1/1000BASE-T1等の車載向けイーサネット規格。ADAS、カメラ、インフォテインメント等の大容量・高帯域通信に使われる。",
+      "tags": [
+        "車載通信"
+      ],
+      "source": "IEEE 802.3 (100/1000BASE-T1), ISO 13400 (DoIP)",
+      "isUserDefined": false,
+      "createdAt": "2026-06-26T00:00:00Z",
+      "updatedAt": "2026-06-27T00:00:00Z",
+      "details": {
+        "frameStructure": [
+          {
+            "byteRange": "Preamble/SFD",
+            "fieldName": "Preamble + Start Frame Delimiter",
+            "description": "フレーム同期用の先頭部分。",
+            "exampleValue": "8byte"
+          },
+          {
+            "byteRange": "Dst/Src MAC",
+            "fieldName": "宛先/送信元MACアドレス",
+            "description": "Ethernetの物理アドレス。",
+            "exampleValue": "6byte×2"
+          },
+          {
+            "byteRange": "EtherType/VLAN",
+            "fieldName": "EtherType or VLAN Tag",
+            "description": "上位プロトコル種別、または802.1Q VLANタグ。",
+            "exampleValue": "2-6byte"
+          },
+          {
+            "byteRange": "Payload",
+            "fieldName": "Payload (IP/UDP/TCP + DoIP等)",
+            "description": "実データ本体。診断通信ではDoIP(ISO 13400)にUDSメッセージがカプセル化される。",
+            "exampleValue": "最大1500byte(標準MTU)"
+          },
+          {
+            "byteRange": "FCS",
+            "fieldName": "Frame Check Sequence",
+            "description": "誤り検出用のCRC32。",
+            "exampleValue": "4byte"
+          }
+        ],
+        "addressing": "MACアドレス+IPアドレスによるアドレッシング。診断用途ではDoIP(ISO 13400)がUDS(ISO 14229)をTCP/UDP上にカプセル化して伝送する。",
+        "maxPayloadBytes": 1500,
+        "typicalBitrates": [
+          "100 Mbps (100BASE-T1)",
+          "1 Gbps (1000BASE-T1)",
+          "2.5/5/10 Gbps (Multi-Gig BASE-T1, 新規格)"
+        ],
+        "physicalLayerNotes": "100BASE-T1/1000BASE-T1はシングルツイストペア線による全二重通信。スイッチを介したポイントツーポイント接続が基本でCAN/LINのようなマルチドロップではない。",
+        "typicalUseCases": [
+          "ADASカメラ/センサのストリーミング",
+          "インフォテインメント",
+          "DoIPによる高速リプログラミング/診断",
+          "ゲートウェイ間バックボーン"
+        ],
+        "busAccessMethod": "スイッチを介したフルデュプレックス・ポイントツーポイント接続が基本で、CAN/LINのようなマルチドロップ共有バスではない。スイッチドネットワークのため、CSMA/CDのような衝突検知・回避の仕組みは原理上不要。",
+        "errorHandling": "フレーム単位のCRC32(FCS)による誤り検出。上位層(TCP)では再送によるエラー回復も行われる。",
+        "networkManagement": "Ethernet自体にはCAN/LINのような専用NMフレームはない。車載用途ではAUTOSAR Ethernet状態管理やSOME/IPのService Discoveryなど、上位のソフトウェアスタックがスリープ/起床や通信可否を管理する。",
+        "topics": [
+          {
+            "title": "100BASE-T1 / 1000BASE-T1の物理層",
+            "body": "1対のツイストペア線で全二重通信を行う(送信と受信を同じ線で同時に行うため、エコーキャンセル技術が必要)。100BASE-T1はPAM3変調を用い、従来のBroadR-ReachをベースにIEEEで標準化された。"
+          },
+          {
+            "title": "マスタ/スレーブクロック関係",
+            "body": "100BASE-T1/1000BASE-T1ではリンク両端の一方が「マスタ」、他方が「スレーブ」としてクロックを同期する役割を持つ(単線対での全二重伝送のタイミングを揃えるための仕組みで、UDSやLINのマスタ/スレーブとは別の概念)。"
+          },
+          {
+            "title": "DoIP(Diagnostics over IP, ISO 13400)",
+            "body": "UDS(ISO 14229)のメッセージをTCP/UDP上でカプセル化して伝送するための規格。診断機(テスタ)とのTCP接続によるリプログラミングなど、CANより高速な診断通信に使われる。"
+          },
+          {
+            "title": "SOME/IP",
+            "body": "車載イーサネット上でECU間のサービス指向通信(API呼び出し的なメッセージング)を行うための規格。診断とは別に、ADASやインフォテインメント領域のソフトウェア間連携で使われる。"
+          },
+          {
+            "title": "通信レート(ビットレート)の考え方",
+            "body": "100Mbps(100BASE-T1)と1Gbps(1000BASE-T1)が代表的で、カメラ映像のような大容量データを扱うほど高いレートが必要になる。CAN/LINのようにアービトレーションで帯域を共有するのではなく、スイッチによる専用リンクなので、ノード数が増えても1リンクあたりの帯域は基本的に変わらない。"
+          },
+          {
+            "title": "ビット伝送順序・バイトオーダー(エンディアン)",
+            "body": "Ethernetのフレーム自体はMACアドレス等を含めビット伝送順序が規定されているが、上位のIP/TCP/UDPヘッダおよびDoIP(ISO 13400)のヘッダフィールドは、ネットワークバイトオーダー(ビッグエンディアン、最上位byteを先頭に置く)で送るのが標準的な慣習。CAN上のUDSと同じビッグエンディアンの考え方がそのまま使われる。"
+          }
+        ],
+        "topologyDiagram": "switched",
+        "showBitTimingDiagram": false
+      }
+    }
+  ],
+  "comparisonTable": {
+    "columns": [
+      "項目",
+      "CAN",
+      "CAN FD",
+      "LIN",
+      "CXPI",
+      "Ethernet"
+    ],
+    "rows": [
+      {
+        "label": "最大ペイロード",
+        "values": [
+          "8 byte",
+          "64 byte",
+          "8 byte",
+          "8 byte程度",
+          "1500 byte(標準MTU)"
+        ]
+      },
+      {
+        "label": "代表的ビットレート",
+        "values": [
+          "125k-1Mbps",
+          "データフェーズ最大8Mbps",
+          "1k-20kbps",
+          "96k-166.6kbps",
+          "100Mbps-1Gbps以上"
+        ]
+      },
+      {
+        "label": "バスアクセス方式",
+        "values": [
+          "CSMA/CR(ビット調停)",
+          "CSMA/CR(調停は標準速度)",
+          "マスタ主導(ポーリング)",
+          "マスタ主導+応答スロット",
+          "スイッチドフルデュプレックス"
+        ]
+      },
+      {
+        "label": "アドレッシング方式",
+        "values": [
+          "識別子ベース ブロードキャスト",
+          "識別子ベース ブロードキャスト",
+          "シングルマスタ/マルチスレーブ",
+          "マスタ/スレーブ(応答スロット)",
+          "MAC/IPアドレス(P2P/スイッチ)"
+        ]
+      },
+      {
+        "label": "物理層",
+        "values": [
+          "差動2線(120Ω終端)",
+          "差動2線(高速対応)",
+          "単線",
+          "単線",
+          "ツイストペア(全二重)"
+        ]
+      },
+      {
+        "label": "トポロジ",
+        "values": [
+          "マルチドロップ",
+          "マルチドロップ",
+          "マルチドロップ(サブネット)",
+          "マルチドロップ(サブネット)",
+          "ポイントツーポイント/スイッチ"
+        ]
+      },
+      {
+        "label": "ネットワークマネジメント",
+        "values": [
+          "上位仕様依存(AUTOSAR NM等)",
+          "上位仕様依存(AUTOSAR NM等)",
+          "LIN NM(Go-to-Sleep/Wakeup)",
+          "PUFベースのNM(Go-to-Sleep/Wakeup)",
+          "上位スタック依存(SOME/IP SD等)"
+        ]
+      },
+      {
+        "label": "主な用途",
+        "values": [
+          "パワートレイン/ボディ系",
+          "大容量制御/ゲートウェイ間",
+          "低速ボディ系(ウィンドウ/ミラー等)",
+          "国内OEMの低コストサブネット",
+          "ADAS/インフォテインメント/高速診断"
+        ]
+      },
+      {
+        "label": "コスト傾向",
+        "values": [
+          "中",
+          "中〜高(トランシーバ要件高)",
+          "低",
+          "低",
+          "高(配線・スイッチ含む)"
+        ]
+      }
+    ]
+  }
+}

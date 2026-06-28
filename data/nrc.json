@@ -1,0 +1,1587 @@
+[
+  {
+    "id": "nrc-10",
+    "category": "NRC",
+    "code": "0x10",
+    "codeInt": 16,
+    "nameEn": "generalReject",
+    "nameJa": "一般拒否",
+    "description": "他に当てはまる具体的なNRCがない場合に使われる、最も汎用的な拒否応答。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "要求は理解されたが、他のNRCで説明できない理由により実行できない。",
+      "typicalCause": "ECU実装上の汎用エラー。原因の特定が難しいため、可能な限りより具体的なNRC(0x22, 0x31等)の使用が推奨される。",
+      "commonSids": [],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x22"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x10"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-11",
+    "category": "NRC",
+    "code": "0x11",
+    "codeInt": 17,
+    "nameEn": "serviceNotSupported",
+    "nameJa": "サービス未対応",
+    "description": "要求されたSID自体がそのECUでサポートされていない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "そのSIDに対応する実装がECUに存在しない。",
+      "typicalCause": "対象ECUの機能セットに該当サービスが含まれていない(例: ファイル転送に対応しないECUへの0x38送信)。",
+      "commonSids": [],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x38"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x11"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-12",
+    "category": "NRC",
+    "code": "0x12",
+    "codeInt": 18,
+    "nameEn": "subFunctionNotSupported",
+    "nameJa": "サブファンクション未対応",
+    "description": "指定されたサブファンクションの値がそのSIDではサポートされていない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "SIDはサポートされているが、指定したサブファンクション値が無効/未実装。",
+      "typicalCause": "存在しないセッション種別やリセット種別の指定、ECUが対応していないreportType/eventTypeの指定など。",
+      "commonSids": [
+        "0x10",
+        "0x11",
+        "0x19",
+        "0x27",
+        "0x31",
+        "0x3E"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x10"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x12"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-13",
+    "category": "NRC",
+    "code": "0x13",
+    "codeInt": 19,
+    "nameEn": "incorrectMessageLengthOrInvalidFormat",
+    "nameJa": "メッセージ長/フォーマット不正",
+    "description": "要求メッセージの長さまたはフォーマットがそのサービスの定義と一致しない。",
+    "tags": [
+      "否定応答",
+      "頻出"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "バイト数が足りない/多すぎる、必須パラメータが欠落している等。",
+      "typicalCause": "DIDを2byteで送るべきところを1byteで送ってしまった、固定長パラメータの長さを誤った等の実装ミスで頻発する。",
+      "commonSids": [
+        "0x22",
+        "0x2E",
+        "0x31",
+        "0x36"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x22"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x13"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-14",
+    "category": "NRC",
+    "code": "0x14",
+    "codeInt": 20,
+    "nameEn": "responseTooLong",
+    "nameJa": "応答が長すぎる",
+    "description": "生成しようとした応答メッセージが、トランスポート層で送信可能な最大長を超える。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "要求自体は正しいが、応答データが大きすぎて送信できない。",
+      "typicalCause": "複数DIDを一度に要求しすぎた場合や、DTC一覧が非常に多い場合に発生しやすい。",
+      "commonSids": [
+        "0x22",
+        "0x19"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x22"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x14"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-21",
+    "category": "NRC",
+    "code": "0x21",
+    "codeInt": 33,
+    "nameEn": "busyRepeatRequest",
+    "nameJa": "ビジー・再送要求",
+    "description": "ECUが他の処理で busy のため、同じ要求を後で再送する必要があることを示す。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "一時的なリソース不足などにより即時処理できない。",
+      "typicalCause": "他の診断要求やルーチンを処理中で、新たな要求を受け付けられない状態。",
+      "commonSids": [
+        "0x27",
+        "0x31",
+        "0x34",
+        "0x35"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x21"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-22",
+    "category": "NRC",
+    "code": "0x22",
+    "codeInt": 34,
+    "nameEn": "conditionsNotCorrect",
+    "nameJa": "条件不適合",
+    "description": "要求を実行するために必要な前提条件(セッション、状態等)が満たされていない。",
+    "tags": [
+      "否定応答",
+      "頻出"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "メッセージ形式は正しいが、現在の車両/ECU状態では実行できない。",
+      "typicalCause": "例: エンジン作動中の書き込み禁止、特定セッション以外では実行不可、など実装依存の前提条件違反。",
+      "commonSids": [
+        "0x10",
+        "0x11",
+        "0x27",
+        "0x31",
+        "0x34"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x11"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x22"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-24",
+    "category": "NRC",
+    "code": "0x24",
+    "codeInt": 36,
+    "nameEn": "requestSequenceError",
+    "nameJa": "要求順序エラー",
+    "description": "要求の順序が不正(前提となる別の要求が未実施など)であることを示す。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "手続きの一部だけを単独で要求した場合などに発生する。",
+      "typicalCause": "例: Request Download(0x34)を行わずにTransfer Data(0x36)を送った、認証手続きの順序を誤った、など。",
+      "commonSids": [
+        "0x27",
+        "0x29",
+        "0x31",
+        "0x37"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x37"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x24"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-25",
+    "category": "NRC",
+    "code": "0x25",
+    "codeInt": 37,
+    "nameEn": "noResponseFromSubnetComponent",
+    "nameJa": "サブネットコンポーネント無応答",
+    "description": "ゲートウェイECUが転送先のサブネット上のコンポーネントから応答を得られない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "ゲートウェイ経由の診断通信特有のNRC。転送先ECUが応答しない。",
+      "typicalCause": "サブネット上のターゲットECUが未接続/故障/未起動である場合に発生する。",
+      "commonSids": [],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x22"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x25"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-26",
+    "category": "NRC",
+    "code": "0x26",
+    "codeInt": 38,
+    "nameEn": "failurePreventsExecutionOfRequestedAction",
+    "nameJa": "故障により実行不可",
+    "description": "デバイス自体の故障(センサ異常等)により、要求されたアクションを実行できない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "前提条件(conditionsNotCorrect)とは異なり、ハードウェア的な故障が原因であることを明示するNRC。",
+      "typicalCause": "アクチュエータ自体の故障により、I/O制御やルーチン実行が行えない場合など。",
+      "commonSids": [
+        "0x2F",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x26"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-31",
+    "category": "NRC",
+    "code": "0x31",
+    "codeInt": 49,
+    "nameEn": "requestOutOfRange",
+    "nameJa": "要求範囲外",
+    "description": "パラメータが許容範囲外、または指定したDID/RID/メモリアドレス等がECUに存在しない。",
+    "tags": [
+      "否定応答",
+      "頻出"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "値の範囲、または指定した識別子自体が無効。",
+      "typicalCause": "存在しないDID/RIDの指定、範囲外のメモリアドレス、無効なDTCグループ指定など。",
+      "commonSids": [
+        "0x19",
+        "0x22",
+        "0x23",
+        "0x2E",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x22"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x31"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-33",
+    "category": "NRC",
+    "code": "0x33",
+    "codeInt": 51,
+    "nameEn": "securityAccessDenied",
+    "nameJa": "セキュリティアクセス拒否",
+    "description": "セキュリティ条件が満たされておらず(未解除)要求が拒否された。",
+    "tags": [
+      "否定応答",
+      "頻出"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "保護されたサービス/DIDに対し、必要なセキュリティレベルが解除されていない。",
+      "typicalCause": "Security Access(0x27)を未実施のまま、書き込み系サービスやアドレス指定アクセスを呼んだ場合。",
+      "commonSids": [
+        "0x22",
+        "0x23",
+        "0x27",
+        "0x2E",
+        "0x31",
+        "0x34"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x2E"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x33"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-35",
+    "category": "NRC",
+    "code": "0x35",
+    "codeInt": 53,
+    "nameEn": "invalidKey",
+    "nameJa": "キー不正",
+    "description": "Security Accessにおいて、テスタから送られたキーがECU側の期待値と一致しない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "seedから計算したkeyのアルゴリズムまたは入力(秘密情報)が誤っている。",
+      "typicalCause": "キー計算アルゴリズムの実装ミス、または不正なキー値での解除試行。",
+      "commonSids": [
+        "0x27",
+        "0x29"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x27"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x35"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-36",
+    "category": "NRC",
+    "code": "0x36",
+    "codeInt": 54,
+    "nameEn": "exceedNumberOfAttempts",
+    "nameJa": "試行回数超過",
+    "description": "Security Accessの認証失敗回数が許容上限を超えた。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "ブルートフォース対策として、一定回数失敗するとロックアウト状態になる。",
+      "typicalCause": "誤ったキーを何度も送信した結果、ECU側がロックされた状態。requiredTimeDelayNotExpired(0x37)が続けて返ることが多い。",
+      "commonSids": [
+        "0x27",
+        "0x29"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x27"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x36"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-37",
+    "category": "NRC",
+    "code": "0x37",
+    "codeInt": 55,
+    "nameEn": "requiredTimeDelayNotExpired",
+    "nameJa": "待機時間未経過",
+    "description": "Security Accessの再試行が許可されるまでの待機時間(ロックアウト時間)がまだ経過していない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "exceedNumberOfAttempts(0x36)後に発生する一時的なロック状態。",
+      "typicalCause": "ロックアウト中(典型的に10秒〜数十秒)に再度requestSeedを送った場合。",
+      "commonSids": [
+        "0x27",
+        "0x29"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x27"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x37"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-70",
+    "category": "NRC",
+    "code": "0x70",
+    "codeInt": 112,
+    "nameEn": "uploadDownloadNotAccepted",
+    "nameJa": "アップロード/ダウンロード不可",
+    "description": "Request Upload/Downloadが現在の状態では受理できない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "メモリ領域がロックされている、別の転送が進行中である等の理由で転送開始を拒否。",
+      "typicalCause": "既に別のTransfer Dataシーケンスが進行中の状態で、新たにRequest Download/Uploadを送った場合など。",
+      "commonSids": [
+        "0x34",
+        "0x35",
+        "0x38"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x34"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x70"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-71",
+    "category": "NRC",
+    "code": "0x71",
+    "codeInt": 113,
+    "nameEn": "transferDataSuspended",
+    "nameJa": "データ転送中断",
+    "description": "進行中だったデータ転送処理が中断された。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "Transfer Dataシーケンスが完了前に何らかの理由で止まった状態。",
+      "typicalCause": "タイムアウトや上位アプリケーションからの中断指示など。",
+      "commonSids": [
+        "0x36"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x36"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x71"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-72",
+    "category": "NRC",
+    "code": "0x72",
+    "codeInt": 114,
+    "nameEn": "generalProgrammingFailure",
+    "nameJa": "プログラミング全般エラー",
+    "description": "メモリの消去/書き込み等で汎用的なプログラミング失敗が発生した。",
+    "tags": [
+      "否定応答",
+      "頻出"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "フラッシュメモリ書き込み/消去/チェックサム検証など、リプログラミング関連の処理失敗を示す汎用コード。",
+      "typicalCause": "Transfer Data中の書き込み失敗、Request Transfer Exit時のチェックサム不一致など。",
+      "commonSids": [
+        "0x2E",
+        "0x36",
+        "0x37",
+        "0x3D"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x37"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x72"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-73",
+    "category": "NRC",
+    "code": "0x73",
+    "codeInt": 115,
+    "nameEn": "wrongBlockSequenceCounter",
+    "nameJa": "ブロックシーケンスカウンタ不正",
+    "description": "Transfer DataのblockSequenceCounterがECU側の期待値と一致しない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "ブロック番号の連番がずれている(欠落・重複・逆順等)。",
+      "typicalCause": "再送処理の実装ミスや、通信エラーによりブロックが欠落した場合に発生する。",
+      "commonSids": [
+        "0x36"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x36"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x73"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-78",
+    "category": "NRC",
+    "code": "0x78",
+    "codeInt": 120,
+    "nameEn": "requestCorrectlyReceived-ResponsePending",
+    "nameJa": "要求受理・応答保留(RCR-RP)",
+    "description": "要求は正しく受理されたが、処理に時間がかかるため最終応答を保留することを示す中間応答。",
+    "tags": [
+      "否定応答",
+      "頻出"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "厳密には拒否ではなく「もう少し待って」という意味の特殊な否定応答フォーマットの中間応答(RCR-RP)。最終的には肯定応答または別のNRCが続く。",
+      "typicalCause": "ルーチン実行(0x31)やメモリ消去など、処理時間がP2Server_maxを超える場合に使われる。テスタはP2*Server_maxの間、複数回0x78を受け取りながら待機する。",
+      "commonSids": [
+        "0x31",
+        "0x34",
+        "0x35",
+        "0x36"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + 0x78(最終応答ではなく中間応答)",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "処理中の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "保留中であることを示すコード",
+            "exampleValue": "0x78"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-7e",
+    "category": "NRC",
+    "code": "0x7E",
+    "codeInt": 126,
+    "nameEn": "subFunctionNotSupportedInActiveSession",
+    "nameJa": "現在セッションでサブファンクション未対応",
+    "description": "現在アクティブな診断セッションでは、指定されたサブファンクションが使用できない。",
+    "tags": [
+      "否定応答"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "SID・サブファンクション自体はECUに実装されているが、現在のセッションでは許可されていない。",
+      "typicalCause": "デフォルトセッションで拡張セッション専用のサブファンクションを呼んだ場合など。",
+      "commonSids": [
+        "0x11",
+        "0x27",
+        "0x28",
+        "0x29"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x27"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x7E"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-7f",
+    "category": "NRC",
+    "code": "0x7F",
+    "codeInt": 127,
+    "nameEn": "serviceNotSupportedInActiveSession",
+    "nameJa": "現在セッションでサービス未対応",
+    "description": "現在アクティブな診断セッションでは、指定されたSID自体が使用できない。",
+    "tags": [
+      "否定応答",
+      "頻出"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "serviceNotSupported(0x11)とは異なり、ECUはそのサービス自体は実装しているが現在のセッションでは許可していない。",
+      "typicalCause": "デフォルトセッションのままRoutine Control(0x31)やWrite Memory By Address(0x3D)等を呼んでしまった場合の典型的なミス。",
+      "commonSids": [
+        "0x22",
+        "0x27",
+        "0x2E",
+        "0x31",
+        "0x34"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x7F"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-81",
+    "category": "NRC",
+    "code": "0x81",
+    "codeInt": 129,
+    "nameEn": "rpmTooHigh",
+    "nameJa": "エンジン回転数高すぎ",
+    "description": "前提条件であるエンジン回転数が許容範囲の上限を超えているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "パワートレイン系のルーチンやI/O制御で、回転数が安全範囲外の場合に使われる前提条件系NRC。",
+      "typicalCause": "アイドル中のみ許可される処理を高回転中に要求した場合など。",
+      "commonSids": [
+        "0x2F",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x81"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-82",
+    "category": "NRC",
+    "code": "0x82",
+    "codeInt": 130,
+    "nameEn": "rpmTooLow",
+    "nameJa": "エンジン回転数低すぎ",
+    "description": "前提条件であるエンジン回転数が許容範囲の下限を下回っているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "rpmTooHigh(0x81)の逆で、回転数が低すぎる場合に使われる。",
+      "typicalCause": "エンジン作動中のみ許可される処理をアイドル未満/停止寸前の状態で要求した場合。",
+      "commonSids": [
+        "0x2F",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x82"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-83",
+    "category": "NRC",
+    "code": "0x83",
+    "codeInt": 131,
+    "nameEn": "engineIsRunning",
+    "nameJa": "エンジン作動中",
+    "description": "前提条件であるエンジン停止状態が満たされておらず、エンジンが作動中のため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "エンジン停止が前提のサービス(一部のメモリ書き込み/アクチュエータテスト等)で使われる。",
+      "typicalCause": "安全上エンジン停止中のみ許可される処理を、エンジン作動中に要求した場合。",
+      "commonSids": [
+        "0x2F",
+        "0x31",
+        "0x3D"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x83"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-84",
+    "category": "NRC",
+    "code": "0x84",
+    "codeInt": 132,
+    "nameEn": "engineIsNotRunning",
+    "nameJa": "エンジン停止中",
+    "description": "前提条件であるエンジン作動状態が満たされておらず、エンジンが停止しているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "engineIsRunning(0x83)の逆で、エンジン作動が前提のサービスで使われる。",
+      "typicalCause": "オンライン状態のセンサ値取得など、エンジン作動中のみ意味を持つ処理を停止中に要求した場合。",
+      "commonSids": [
+        "0x2F",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x84"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-85",
+    "category": "NRC",
+    "code": "0x85",
+    "codeInt": 133,
+    "nameEn": "engineRunTimeTooLow",
+    "nameJa": "エンジン作動時間不足",
+    "description": "前提条件であるエンジン作動時間(累積稼働時間)が不足しているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "エンジンが十分に温まる/安定するまでの時間が必要な処理(一部の適応学習ルーチン等)で使われる。",
+      "typicalCause": "始動直後にエンジン作動時間を要件とするルーチンを実行しようとした場合。",
+      "commonSids": [
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x85"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-86",
+    "category": "NRC",
+    "code": "0x86",
+    "codeInt": 134,
+    "nameEn": "temperatureTooHigh",
+    "nameJa": "温度高すぎ",
+    "description": "前提条件である温度(エンジン/ECU等)が許容範囲の上限を超えているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "高温環境では誤動作・損傷リスクがある処理を保護するためのNRC。",
+      "typicalCause": "冷却水温/油温が高すぎる状態でのアクチュエータテストやルーチン実行要求。",
+      "commonSids": [
+        "0x2F",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x86"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-87",
+    "category": "NRC",
+    "code": "0x87",
+    "codeInt": 135,
+    "nameEn": "temperatureTooLow",
+    "nameJa": "温度低すぎ",
+    "description": "前提条件である温度が許容範囲の下限を下回っているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "temperatureTooHigh(0x86)の逆で、低温環境で正常動作しない処理を保護するためのNRC。",
+      "typicalCause": "暖機前の低温状態で、温度依存の適応学習やテストを要求した場合。",
+      "commonSids": [
+        "0x2F",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x87"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-88",
+    "category": "NRC",
+    "code": "0x88",
+    "codeInt": 136,
+    "nameEn": "vehicleSpeedTooHigh",
+    "nameJa": "車速高すぎ",
+    "description": "前提条件である車速が許容範囲の上限を超えているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "走行中の安全のため、停車状態のみ許可される処理を保護するためのNRC。",
+      "typicalCause": "走行中にステアリング/ブレーキ系のアクチュエータテストを要求した場合など。",
+      "commonSids": [
+        "0x2F",
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x88"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-89",
+    "category": "NRC",
+    "code": "0x89",
+    "codeInt": 137,
+    "nameEn": "vehicleSpeedTooLow",
+    "nameJa": "車速低すぎ",
+    "description": "前提条件である車速が許容範囲の下限を下回っているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "vehicleSpeedTooHigh(0x88)の逆で、走行中のみ意味を持つ処理(一部の動的学習等)で使われる。",
+      "typicalCause": "停車中に走行中限定のルーチンを要求した場合。",
+      "commonSids": [
+        "0x31"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x31"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x89"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-92",
+    "category": "NRC",
+    "code": "0x92",
+    "codeInt": 146,
+    "nameEn": "voltageTooHigh",
+    "nameJa": "電圧高すぎ",
+    "description": "前提条件である電源電圧が許容範囲の上限を超えているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "フラッシュ書き込み中の電圧異常は書き込み破損につながるため、リプログラミング系サービスで特に重視される。",
+      "typicalCause": "急速充電中や外部電源接続時など、バッテリー電圧が異常に高い状態でのTransfer Data実行。",
+      "commonSids": [
+        "0x36"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x36"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x92"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nrc-93",
+    "category": "NRC",
+    "code": "0x93",
+    "codeInt": 147,
+    "nameEn": "voltageTooLow",
+    "nameJa": "電圧低すぎ",
+    "description": "前提条件である電源電圧が許容範囲の下限を下回っているため実行できない。",
+    "tags": [
+      "否定応答",
+      "前提条件"
+    ],
+    "source": "ISO 14229-1",
+    "isUserDefined": false,
+    "createdAt": "2026-06-26T00:00:00Z",
+    "updatedAt": "2026-06-26T00:00:00Z",
+    "details": {
+      "meaning": "voltageTooHigh(0x92)の逆で、バッテリー電圧低下による書き込み中断リスクを防ぐためのNRC。",
+      "typicalCause": "バッテリー劣化や長時間アイドリングなしの状態でのリプログラミング(Transfer Data)実行。",
+      "commonSids": [
+        "0x36"
+      ],
+      "responseFormat": {
+        "summary": "0x7F + 要求SID + NRC",
+        "fields": [
+          {
+            "byteRange": "0",
+            "fieldName": "Negative Response SID",
+            "description": "否定応答であることを示す固定値",
+            "exampleValue": "0x7F"
+          },
+          {
+            "byteRange": "1",
+            "fieldName": "Request SID",
+            "description": "拒否された元の要求のSID",
+            "exampleValue": "0x36"
+          },
+          {
+            "byteRange": "2",
+            "fieldName": "NRC",
+            "description": "拒否理由コード",
+            "exampleValue": "0x93"
+          }
+        ]
+      }
+    }
+  }
+]
